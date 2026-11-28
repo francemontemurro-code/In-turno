@@ -2,7 +2,7 @@
 
 Simulatore della vita da soccorritore volontario a Milano: dalla chiamata della SOREU alla chiusura del caso.
 
-**Gioca:** https://francemontemurro-code.github.io/in-turno/
+**Gioca:** https://francemontemurro-code.github.io/In-turno/
 
 - Carriera da allievo a terzo, capo servizio e autista, oppure turno libero con il ruolo che preferisci
 - 10 casi clinici: dolore toracico, ictus, caduta in TAO, arresto cardiaco, asma, ipoglicemia, trauma in moto, intossicazione alcolica, parto, convulsione febbrile

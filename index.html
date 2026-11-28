@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>In turno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sobrio, operativo, come un turno vero: frasi corte, nessun effetto inutile
+   IDEA: il tablet di bordo dell'ambulanza e la scheda paziente
+   PICTURE: l'ambulanza in sede di notte, livrea a scacchi arancio-giallo, lampeggianti blu
+   COLOUR and TYPE: bianco caldo, nero, arancio soccorso; codici rosso/giallo/verde; Barlow + Barlow Condensed
+   LAYOUT: colonna unica da telefono, barra di stato fissa in alto, azione principale fissa in basso */
+:root{color-scheme:light dark;--bg:light-dark(#f2f0eb,#0e1013);--card:light-dark(#ffffff,#181b20);--ink:light-dark(#14161a,#f0efeb);--mute:light-dark(#5f6672,#9ba2ad);--line:light-dark(#e2ded6,#2b2f36);--acc:#ff5a14;--soft:light-dark(#fff0e7,#2b1b12);--red:#dc2430;--yel:#f2b200;--grn:#1e9a52;--blu:#2f6bff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,h3,h4{font-family:'Barlow Condensed',Barlow,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:26px;margin:22px 0 6px}h4{font-size:17px;margin:20px 0 8px;color:var(--mute)}
+p{margin:6px 0}.mute{color:var(--mute)}.small{font-size:13px;color:var(--mute)}
+.wrap{max-width:620px;margin:0 auto;padding:16px 16px 130px}
+.hero{background:#14171c;color:#f3f1ec}
+.hero svg{display:block;width:100%;max-width:620px;margin:0 auto;height:auto}
+.ht{max-width:620px;margin:0 auto;padding:4px 20px 26px}
+.ht h1{font-size:clamp(40px,11vw,56px)}.ht p{color:#b9bec7;margin-top:6px}
+.lb{fill:#2f6bff;animation:bl .6s steps(1) infinite}.lb2{animation-delay:.3s}
+@keyframes bl{50%{fill:#ff3b3b}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.rank{margin-top:-6px}
+.rk{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.big{font:700 34px/1 'Barlow Condensed',sans-serif}.xp{font:700 20px 'Barlow Condensed',Barlow,sans-serif;color:var(--acc);white-space:nowrap}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:12px 0 6px}.bar i{display:block;height:100%;background:var(--acc);border-radius:9px}
+.ladder{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ladder li{border:1.5px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;background:var(--card)}
+.ladder b{display:block;font:700 15px/1.1 'Barlow Condensed',Barlow,sans-serif}.ladder span{font-size:12px;color:var(--mute)}
+.ladder .done{border-color:var(--grn)}.ladder .cur{border-color:var(--acc);background:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stats b{display:block;font:700 26px/1 'Barlow Condensed',Barlow,sans-serif}.stats span{font-size:13px;color:var(--mute)}
+.hist{list-style:none;padding:0;margin:8px 0}.hist li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;padding:14px 0;min-height:44px}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:24px 16px 16px;background:linear-gradient(to bottom,transparent,var(--bg) 40%);z-index:5}
+.fi{max-width:620px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;min-height:54px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:700 19px 'Barlow Condensed',sans-serif;box-shadow:0 6px 18px rgba(255,90,20,.3)}
+.btn.gh{background:var(--card);color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.mbar{position:sticky;top:0;z-index:4;background:#14171c;color:#f3f1ec;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.clk{font:700 26px/1 'Barlow Condensed',Barlow,sans-serif;font-variant-numeric:tabular-nums}.mbar .small{color:#9ba2ad}
+.code{font:700 14px 'Barlow Condensed',Barlow,sans-serif;padding:5px 12px;border-radius:99px;white-space:nowrap}
+.k-rosso{background:var(--red);color:#fff}.k-giallo{background:var(--yel);color:#1a1400}.k-verde{background:var(--grn);color:#fff}.k-bianco{background:#eceae4;color:#1a1c20;border:1px solid #cfccc4}
+.stati{position:sticky;top:50px;z-index:3;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#1d2127;scrollbar-width:none}
+.st{flex:none;min-height:44px;padding:4px 12px;border-radius:10px;border:1.5px solid #3a404a;background:#262b33;color:#c9ced6;font:600 15px 'Barlow Condensed',Barlow,sans-serif;display:flex;flex-direction:column;justify-content:center;line-height:1.1}
+.st small{font-size:12px;color:#8fe3ae}.st.ok{border-color:#2f8f57;background:#173323;color:#e8fff0}
+.st.nx{border-color:var(--acc);color:#fff;box-shadow:0 0 0 3px rgba(255,90,20,.25)}.st:disabled{opacity:.55;cursor:default}.st.ok:disabled{opacity:1}
+.t1{font-size:34px;margin:18px 0 6px}
+.wait{display:flex;align-items:center;gap:10px;margin:18px 0;font-weight:600}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--acc);animation:pu 1s infinite}
+@keyframes pu{50%{opacity:.25}}
+.tablet{background:#14171c;color:#eef0f3;border-radius:18px;padding:16px;border:6px solid #2a2f37;margin-top:14px}
+.tablet.ring{animation:rg .5s 3}@keyframes rg{50%{border-color:var(--acc)}}
+.tbh{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#9ba2ad;flex-wrap:wrap}
+.tbc{font:700 30px 'Barlow Condensed',Barlow,sans-serif;border-radius:12px;padding:10px 14px;margin:12px 0}
+.dl{margin:0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 10px}.dl dt{color:#9ba2ad;font-size:14px}.dl dd{margin:0;font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.list{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;min-height:54px;padding:12px 14px;border:1.5px solid var(--line);border-radius:13px;background:var(--card);text-align:left;line-height:1.3}
+.opt .box{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--mute);display:grid;place-items:center}
+.opt.r .box{border-radius:50%}
+.opt.on{border-color:var(--acc);background:var(--soft)}.opt.on .box{background:var(--acc);border-color:var(--acc)}
+.opt.on .box::after{content:'';width:9px;height:5px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg)}
+.opt.dis{opacity:.55;border-style:dashed}.opt small{display:block;color:var(--mute);font-size:13px}
+.cs{display:flex;gap:10px;align-items:flex-start;margin:18px 0;padding:12px 14px;border-radius:14px;background:var(--soft);border:1px solid color-mix(in srgb,var(--acc) 30%,transparent)}
+.csav{flex:none;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font:700 16px 'Barlow Condensed',Barlow,sans-serif}
+.cs p{margin:0}.cs b{display:block;font-size:13px;color:var(--acc)}
+.askb{margin:18px 0;min-height:44px;border:1.5px dashed var(--acc);background:none;color:var(--acc);border-radius:12px;padding:8px 14px;font-weight:600}
+.pt{display:flex;gap:12px;align-items:center;margin:14px 0}
+.av{flex:none;width:52px;height:52px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 20px 'Barlow Condensed',Barlow,sans-serif}
+.pt b{font-size:18px}.pt span{color:var(--mute)}
+.params{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.params div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 8px}
+.params span{display:block;font-size:12px;color:var(--mute)}.params b{font:700 17px/1.1 'Barlow Condensed',Barlow,sans-serif;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--line);padding:4px;border-radius:12px;margin:14px 0 4px;position:sticky;top:110px;z-index:2}
+.tabs button{min-height:42px;border:0;border-radius:9px;background:none;font-weight:600}.tabs .on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.exg{display:grid;gap:6px}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;min-height:50px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);text-align:left}
+.ex.done{border-color:color-mix(in srgb,var(--grn) 45%,var(--line))}
+.el{font-weight:600}.et{font-size:13px;color:var(--mute)}.ev{font:700 18px 'Barlow Condensed',Barlow,sans-serif;text-align:right}.ed{grid-column:1/-1;font-size:14px;color:var(--mute)}
+.mk{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-left:8px;vertical-align:2px}
+.qa{border:1.5px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.qa button{width:100%;min-height:50px;padding:10px 14px;border:0;background:none;text-align:left;font-weight:600}
+.qa p{margin:0;padding:0 14px 12px;color:var(--mute)}.qa.done{border-color:color-mix(in srgb,var(--grn) 45%,var(--line))}
+.qa.done button{cursor:default}
+.scn{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:46px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);font:700 17px 'Barlow Condensed',Barlow,sans-serif}
+.chip.on{outline:3px solid var(--ink);outline-offset:2px}
+.chip.n{color:var(--ink)}.chip.n.on{background:var(--ink);color:var(--bg)}
+.radio{background:#14171c;color:#eef0f3;border-radius:16px;padding:16px;margin-top:12px}
+.radio .rh{font:700 14px 'Barlow Condensed',Barlow,sans-serif;color:var(--acc)}.radio p{margin:8px 0 0}
+.road{display:block;width:100%;height:auto;border-radius:16px;margin-top:12px;background:#1b1f25}
+.drv{animation:dr 2.2s linear forwards}.drv.long{animation-duration:3s}
+@keyframes dr{from{transform:translateX(-170px)}to{transform:translateX(330px)}}
+.ln{animation:ln .5s linear infinite}@keyframes ln{to{stroke-dashoffset:-40}}
+.score{display:flex;align-items:center;gap:18px;margin-top:10px}
+.sc{flex:none;width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--line) 0)}
+.sc b{width:90px;height:90px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font:700 38px 'Barlow Condensed',Barlow,sans-serif}
+.up{margin-top:14px;padding:14px;border-radius:14px;background:var(--grn);color:#fff;font-weight:600}
+.rows{display:grid;gap:10px;margin-top:8px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:15px}
+.row .bar{margin:0}.row b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.notes{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.notes li{display:flex;gap:10px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);line-height:1.35}
+.notes i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--red)}.notes .g i{background:var(--grn)}
+.tl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center;font-size:12px;color:var(--mute)}
+.tl b{display:block;font:700 17px 'Barlow Condensed',Barlow,sans-serif;color:var(--ink)}.tl .ms b{color:var(--red)}
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);opacity:0;transition:.25s;z-index:9;background:#14171c;color:#fff;padding:12px 16px;border-radius:12px;width:min(92vw,560px);box-shadow:0 10px 30px rgba(0,0,0,.3);pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:420px){.params{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:7.2em minmax(0,1fr) 3.2em}.ladder b{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.lb,.dot,.tablet.ring,.ln{animation:none}.drv{animation-duration:.01s}}
+.mr{display:flex;align-items:center;gap:8px}
+.tim{font:600 14px 'Barlow Condensed',Barlow,sans-serif;padding:4px 10px;border-radius:99px;background:#1f3a2a;color:#9ff0bf;white-space:nowrap}.tim.warn{background:#3d3317;color:#ffd977}.tim.over{background:#3d2020;color:#ffb3a8}
+.tl0{flex:none;align-self:center;font:700 12px 'Barlow Condensed',Barlow,sans-serif;color:#8a919c;padding-right:2px}
+.stati{top:54px}
+.stban{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:14px 0;padding:12px 14px;border-radius:14px;background:#14171c;color:#eef0f3;border:2px solid var(--acc);box-shadow:0 0 0 4px rgba(255,90,20,.18)}
+.stban b{display:block;font:700 15px 'Barlow Condensed',Barlow,sans-serif;color:var(--acc)}.stban span{font-size:14px;color:#c9ced6}
+.stban.lite{border-width:1px;box-shadow:none;justify-content:flex-start}.stban.lite b{display:inline;margin-right:8px}
+.sb{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:11px;background:var(--acc);color:#fff;font:700 17px 'Barlow Condensed',Barlow,sans-serif}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.picw{position:relative;margin:12px -16px 0;background:#14171c}
+@media(min-width:652px){.picw{margin:12px 0 0;border-radius:16px;overflow:hidden}}
+.pic{display:block;width:100%;height:auto}
+.voice{position:relative;margin:-14px 12px 0;background:rgba(255,255,255,.95);color:#14161a;border-radius:14px 14px 14px 4px;padding:9px 12px;font-size:15px;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.25);animation:pop .3s}
+.voice b{display:block;font:700 13px 'Barlow Condensed',Barlow,sans-serif;color:var(--acc)}
+@keyframes pop{from{transform:translateY(8px);opacity:0}}
+.params .on{border-color:color-mix(in srgb,var(--grn) 45%,var(--line))}
+.rv{grid-column:1/-1;font-size:12px;color:var(--mute)}
+.radio.alert{border:2px solid var(--acc)}
+.tbc{display:flex;flex-direction:column}.tbc small{font:600 15px Barlow;opacity:.85}
+.smk{animation:smk 2s ease-in-out infinite}@keyframes smk{50%{transform:translateY(-6px);opacity:.4}}
+.tabs{top:114px}
+@media(prefers-reduced-motion:reduce){.voice,.smk,.shake{animation:none}}
+
+.secb{height:3px;background:#22262d}.secs{display:block;height:100%;background:var(--acc);transition:width 1s linear}
+.callh{position:sticky;top:110px;z-index:3;display:flex;gap:12px;align-items:center;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.cav{width:40px;height:40px;border-radius:50%;background:#2f6bff;color:#fff;display:grid;place-items:center;font:700 18px 'Barlow Condensed',Barlow,sans-serif}
+.callh b{display:block;font:700 18px 'Barlow Condensed',Barlow,sans-serif}.callh span{font-size:13px;color:var(--mute)}
+.chat{display:flex;flex-direction:column;gap:10px}
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:92%;animation:pop .25s}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.mav{flex:none;width:30px;height:30px;border-radius:50%;background:#2f6bff;color:#fff;display:grid;place-items:center;font:700 14px 'Barlow Condensed',Barlow,sans-serif}.mav.p{background:var(--acc)}
+.bub{background:var(--card);border:1px solid var(--line);padding:10px 13px;border-radius:16px 16px 16px 4px;line-height:1.4}
+.bub b{display:block;font:700 13px 'Barlow Condensed',Barlow,sans-serif;color:var(--acc)}
+.me .bub{background:var(--acc);color:#fff;border-color:var(--acc);border-radius:16px 16px 4px 16px}
+.bub.pb{background:var(--soft);border-style:dashed}
+.typ{display:flex;gap:4px;padding:14px}.typ i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:pu 1s infinite}.typ i:nth-child(2){animation-delay:.2s}.typ i:nth-child(3){animation-delay:.4s}
+.csys{align-self:center;font-size:12px;color:var(--mute);padding:4px 10px;border-radius:99px;background:var(--line)}
+.reps{display:grid;gap:8px;margin-top:8px;padding-top:12px;border-top:1px dashed var(--line)}
+.rep{min-height:50px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--acc);background:var(--card);color:var(--ink);text-align:left;font-weight:600;display:flex;align-items:center;gap:10px}
+.dotc{width:14px;height:14px;border-radius:50%;flex:none}
+.chipsw{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip2{min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);text-align:left;line-height:1.3}
+.chip2.on{background:var(--soft);border-color:var(--acc)}
+.veil{position:fixed;inset:0;background:rgba(10,12,16,.55);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:620px;margin:0 auto;background:var(--bg);border-radius:20px 20px 0 0;padding:16px 16px 24px;box-shadow:0 -10px 40px rgba(0,0,0,.3);animation:up .3s;max-height:88vh;overflow:auto}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet .cs{margin-top:4px}
+.opt.right{border-color:var(--grn)}
+.verd{margin-top:12px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--red) 12%,var(--card));line-height:1.4}.verd.g{background:color-mix(in srgb,var(--grn) 14%,var(--card))}
+.cdb{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:14px}.cdb i{display:block;height:100%;background:var(--acc);animation:cd 30s linear forwards}
+@keyframes cd{from{width:100%}to{width:0}}
+.params .bad{border-color:var(--red)}.params .bad b,.ev.bad{color:var(--red)}
+.br{animation:br 3s ease-in-out infinite}@keyframes br{50%{transform:translateY(-1.6px)}}
+.ecg{stroke-dasharray:90;animation:ecg 1.4s linear infinite}@keyframes ecg{from{stroke-dashoffset:90}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.br,.ecg,.msg,.sheet,.typ i{animation:none}.cdb i{animation-duration:30s}}
+
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 8px}
+.mode,.role{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:84px;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);text-align:left}
+.mode b,.role b{font:700 20px/1.1 'Barlow Condensed',Barlow,sans-serif}.mode span,.role span{font-size:14px;color:var(--mute);line-height:1.35}
+.mode.on{border-color:var(--acc);background:var(--soft)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--line)}
+.seg button{min-height:44px;border:0;border-radius:9px;background:none;font-weight:600;font-size:15px}.seg .on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.save p{margin:0 0 10px}.sdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--yel);margin-right:8px}.sdot.on{background:var(--grn)}
+.btn.sm{min-height:46px;font-size:16px}
+.imp{display:flex;gap:8px;margin-top:10px}.imp input{flex:1;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:16px Barlow,sans-serif}.imp .btn{flex:none;padding:0 18px}
+.code2{width:100%;margin-top:10px;min-height:80px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:13px monospace;padding:8px}
+.tmr{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:6;width:min(92vw,420px);background:#14171c;color:#eef0f3;border-radius:14px;padding:8px 14px 10px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.tmr span{font-size:14px;color:#c9ced6}.tmr b{font:700 22px 'Barlow Condensed',Barlow,sans-serif;font-variant-numeric:tabular-nums}
+.tmb{grid-column:1/-1;height:5px;border-radius:5px;background:#2b3038;overflow:hidden}.tmb i{display:block;height:100%;background:#7fe0a0;transition:width 1s linear}
+.tmr.low b{color:#ffb3a8}.tmr.low .tmb i{background:#ff7a5c}
+#toast{bottom:auto;top:120px}
+.wrap{padding-bottom:180px}
+
+.chk{display:grid;gap:6px}.chk.ok .ex{border-color:color-mix(in srgb,var(--grn) 45%,var(--line))}.chk.ko .ex{border-color:var(--red)}.chk.ko .ed{color:var(--red)}
+.okt{color:var(--grn);padding-left:4px}
+.role.on{border-color:var(--acc);background:var(--soft)}
+</style></head><body>
+<div id="app"></div><div id="toast" role="status"></div>
+<script>
+{
+const CASES=[
+{id:'sca',title:'Dolore toracico',diff:2,ora:'14:32',inv:['K','C02','giallo'],addr:'Via Padova 140, Milano',det:'3° piano con ascensore, citofono «Ferri»',note:'Uomo, 58 anni, dolore al petto, cosciente, respira. Chiama la moglie.',travel:7,toHosp:12,target:18,
+set:'soggiorno',pt:{pose:'sit',x:150,sk:'p',sw:1,hand:'chest',c:'#3f6c9e',h:'#5a5550'},by:[{x:300,c:'#a4506d',h:'#3b2a20',long:1,w:'Moglie'}],hz:['dog'],
+road:[['SOREU',"MSB Navigli 12, il paziente è sempre cosciente, la moglie è con lui."],['Autista',"Via Padova a quest'ora è piena, entro da Viale Monza."],['CS',"Zaino, DAE e ossigeno. Tu prendi la sedia."]],
+arrive:"Condominio anni Sessanta. La moglie vi aspetta sul pianerottolo con la porta aperta; da dentro abbaia un cane.",
+voices:[{at:0,w:'Moglie',t:"È da mezz'ora che sta così, non l'ho mai visto così pallido."},{at:8,w:'Moglie',t:"Lo portate in ospedale? Devo preparare qualcosa?"},{at:13,w:'Roberto',t:"Mi manca un po' l'aria…"}],
+scene:[{l:"Chiedo alla moglie di chiudere il cane in un'altra stanza",v:1,f:"Un cane agitato è un rischio per l'equipaggio e intralcia il lavoro.",rm:'dog'},{l:"Chiedo i Vigili del Fuoco per l'accesso",v:-1,f:"L'accesso è libero: risorse sottratte ad altri."}],
+p:{n:'Roberto F.',a:58,i:"Seduto sul divano, pallido e sudato, si tiene una mano sul petto."},
+mat:['zaino','dae','o2','sedia'],
+hint:"Dolore toracico: quando è iniziato, com'è, dove si sposta. E guarda la saturazione prima di pensare all'ossigeno.",
+res:{cosc:['A','Vigile, orientato, risponde a tono'],vie:['Pervie','Parla con frasi complete'],fr:['22/min','Frequente, superficiale'],spo2:['96%','In aria ambiente'],fc:['104 bpm','Ritmico, frequente'],pa:['155/95',''],cute:['Pallida, sudata','Fredda e sudata al tatto'],gli:['128 mg/dl',''],tp:['Negativo','Nessun trauma, nessun gonfiore alle caviglie'],nrs:['8/10','Dolore forte, oppressivo']},
+ess:['cosc','vie','fr','spo2','fc','pa','cute','nrs'],
+qs:[{id:'onset',q:"Da quanto tempo ha questo dolore?",a:"Da circa 40 minuti, è iniziato mentre guardavo la TV.",k:2,cat:'tempi'},
+{id:'tipo',q:"Com'è il dolore? Dove lo sente?",a:"Un peso qui al centro del petto, come se mi schiacciassero.",k:2,cat:'sintomo'},
+{id:'irr',q:"Il dolore si sposta da qualche parte?",a:"Sì, va verso il braccio sinistro e un po' alla mandibola.",k:2,cat:'sintomo'},
+{id:'pat',q:"Ha malattie? Cuore, pressione, diabete?",a:"Ho la pressione alta. E fumo, un pacchetto al giorno.",k:2,cat:'storia'},
+{id:'farm',q:"Prende farmaci? Allergie?",a:"Una pastiglia per la pressione, nessuna allergia.",w:'Roberto',k:1,cat:'farmaci'},
+{id:'prec',q:"Le è già successo?",a:"Qualche fastidio salendo le scale, mai così forte.",k:1,cat:'storia'},
+{id:'testa',q:"Ha battuto la testa?",a:"No, sono sempre stato seduto qui.",k:0},
+{id:'febbre',q:"Ha avuto febbre nei giorni scorsi?",a:"No.",k:0}],
+ints:[{l:"Posizione semiseduta, riposo assoluto",v:1,f:"Riduce il lavoro del cuore e aiuta il respiro.",cat:'posizione'},
+{l:"Allento gli indumenti e lo rassicuro con calma",v:1,f:"L'ansia aumenta il consumo di ossigeno del cuore.",cat:'comfort'},
+{l:"DAE pronto accanto al paziente",v:1,f:"Nel dolore toracico l'arresto cardiaco è un rischio reale.",cat:'sicurezza'},
+{l:"Ossigeno ad alti flussi con maschera reservoir",v:-1,f:"Con SpO₂ al 96% l'ossigeno non è indicato: nella sindrome coronarica l'eccesso di ossigeno non aiuta."},
+{l:"Gli do un'aspirina che ha in casa",v:-1,f:"Il soccorritore non somministra farmaci: decide la SOREU."},
+{l:"Lo faccio camminare fino all'ambulanza",v:-1,f:"Ogni sforzo va evitato: si usa la sedia portantina."}],
+soreu:{g:'giallo',ok:['rosso'],why:"Dolore toracico tipico con parametri ancora stabili: giallo; rosso accettabile vista la cute sudata.",msa:true,msaT:"Vi mando l'MSA in rendez-vous per l'ECG a 12 derivazioni.",
+items:[{t:"Uomo 58 anni, vigile"},{t:"Dolore oppressivo irradiato a braccio sinistro e mandibola",req:['q:tipo','q:irr'],h:"Caratteristiche del dolore",k:1,c:1,ask:"Il dolore com'è? Si irradia?"},{t:"Esordio circa 40 minuti fa",req:['q:onset'],h:"Ora di esordio",k:1,c:1,ask:"Da quanto tempo ha il dolore?"},{t:"FC 104, PA 155/95, SpO₂ 96%, FR 22",req:['e:fc','e:pa','e:spo2','e:fr'],h:"Parametri vitali",k:1},{t:"Cute pallida e sudata",req:['e:cute'],h:"Cute",k:1},{t:"Iperteso e fumatore",req:['q:pat'],h:"Patologie",k:1},{t:"Abita al terzo piano",k:0}],
+ok1:"Niguarda · emodinamica H24 preallertata",ko1:"Pronto soccorso più vicino, senza emodinamica"},
+car:[{l:"Sedia portantina fino all'ambulanza, poi barella semiseduto",v:1},{l:"Lo accompagniamo a piedi sorreggendolo",v:-1,f:"Lo sforzo aumenta il lavoro del cuore: mai far camminare un dolore toracico."},{l:"Barella a cucchiaio e materassino a depressione",v:0,f:"Non c'è trauma: immobilizzare fa solo perdere tempo."}],
+evt:{t:"A metà strada Roberto dice: «Mi sento svenire». Il dolore è aumentato.",mon:{fc:'112',pa:'95/60',spo2:'95%'},sk:'p',o:[{l:"Abbasso lo schienale, rivaluto, DAE pronto e avviso subito la SOREU",v:1},{l:"Chiedo all'autista di andare più forte e aspetto l'ospedale",v:-1,f:"Un peggioramento va comunicato: la SOREU può cambiare risorse o destinazione."},{l:"Metto l'ossigeno ad alti flussi e lo lascio semiseduto",v:-1,f:"Con la pressione che scende lo schienale va abbassato, e la SOREU va avvisata."}],after:"La SOREU fa preallertare l'emodinamica. Roberto resta cosciente fino al PS."},
+hand:[{t:"Dolore oppressivo irradiato, esordio circa 40 minuti prima della chiamata",k:1},{t:"Peggioramento in viaggio: PA 95/60, FC 112",k:1},{t:"Iperteso, fumatore",k:1},{t:"Consegno la scatola dei farmaci",k:1},{t:"In casa c'è un cane agitato",k:0}],
+rien:'3',rienWhy:"Il calo della pressione in viaggio rende il paziente critico: rientro 3."},
+
+{id:'ictus',title:'Sospetto ictus',diff:2,ora:'09:56',inv:['K','C04','giallo'],addr:'Viale Monza 212, Milano',det:'Piano terra, cortile interno',note:'Donna, 74 anni, parla male da poco. Chiama la figlia.',travel:6,toHosp:11,target:15,
+set:'cucina',pt:{pose:'sit',x:92,sk:'n',c:'#8d6aa8',h:'#c9c6c2',long:1},by:[{x:310,c:'#2f7a6b',h:'#2b1d14',long:1,w:'Figlia'}],hz:['pot'],
+road:[['SOREU',"MSB Navigli 12, sospetto ictus, l'ora di esordio non è chiara."],['CS',"Qui conta il minuto. Pensa a cosa dobbiamo sapere."],['Autista',"Due minuti, sono in Viale Monza."]],
+arrive:"La figlia vi apre agitata. Dalla cucina arriva odore di bruciato: c'è una pentola sul fuoco acceso.",
+voices:[{at:0,w:'Figlia',t:"Mamma parlava normale al telefono, poi sono arrivata e l'ho trovata così!"},{at:7,w:'Figlia',t:"Vengo con voi? Ho la borsa con i suoi farmaci."}],
+scene:[{l:"Spengo il fornello",v:1,f:"Una pentola sul fuoco è un rischio di incendio: la scena va messa in sicurezza.",rm:'pot'},{l:"Aspetto i Vigili del Fuoco prima di entrare",v:-1,f:"Basta spegnere il fornello: aspettare fa perdere minuti preziosi."}],
+p:{n:'Anna R.',a:74,i:"Seduta in cucina, vi guarda ma fatica a rispondere. La bocca sembra storta."},
+mat:['zaino','dae','o2','asp','sedia'],
+hint:"Sospetto ictus: Cincinnati, glicemia per escludere un'ipoglicemia, e soprattutto l'ora in cui è stata vista bene l'ultima volta.",
+res:{cosc:['A','Vigile, ma parole impastate'],fr:['16/min','Regolare'],fc:['88 bpm','Irregolare'],pa:['185/100',''],cinc:['Positiva 3/3','Bocca deviata, il braccio destro cade, eloquio alterato'],gli:['112 mg/dl','Normale: ipoglicemia esclusa'],tp:['Negativo','Nessun trauma; forza ridotta a destra']},
+ess:['cosc','vie','fr','spo2','fc','pa','cinc','gli'],
+qs:[{id:'lkw',q:"A che ora l'ha vista stare bene l'ultima volta?",a:"Alle 9:15 al telefono parlava normalmente. Alle 9:50 sono arrivata e l'ho trovata così.",w:'Figlia',k:2,cat:'tempi'},
+{id:'tao',q:"Prende farmaci per fluidificare il sangue?",a:"Sì, ha il cuore irregolare e prende un anticoagulante. Ecco la scatola.",w:'Figlia',k:2,cat:'farmaci'},
+{id:'trauma',q:"È caduta o ha battuto la testa?",a:"No, l'ho trovata seduta qui.",w:'Figlia',k:2,cat:'dinamica'},
+{id:'pat',q:"Che malattie ha?",a:"Pressione alta e fibrillazione atriale.",w:'Figlia',k:1,cat:'storia'},
+{id:'cef',q:"Si è lamentata di un forte mal di testa?",a:"Non mi ha detto niente.",w:'Figlia',k:1,cat:'sintomo'},
+{id:'vacc',q:"Ha fatto il vaccino antinfluenzale?",a:"Sì, il mese scorso.",w:'Figlia',k:0}],
+ints:[{l:"Testa e schienale a 30°, proteggo il braccio destro",v:1,f:"Riduce il rischio di inalazione e protegge l'arto senza forza.",cat:'posizione'},
+{l:"Niente da bere né da mangiare",v:1,f:"La deglutizione può essere compromessa: rischio di inalazione.",cat:'sicurezza'},
+{l:"Annoto l'ora esatta in cui era stata vista bene",v:1,f:"Decide l'accesso ai trattamenti tempo-dipendenti.",cat:'tempi'},
+{l:"Le do acqua e zucchero per sicurezza",v:-1,f:"Glicemia normale e deglutizione a rischio: niente per bocca."},
+{l:"Ossigeno ad alti flussi",v:-1,f:"SpO₂ al 97%: l'ossigeno non è indicato."},
+{l:"Aspetto qualche minuto per vedere se migliora",v:-1,f:"Nell'ictus ogni minuto perso è cervello perso."}],
+soreu:{g:'rosso',ok:[],why:"Sospetto ictus entro poche ore dall'esordio: patologia tempo-dipendente, si comunica in rosso.",msa:false,msaT:"",
+items:[{t:"Donna 74 anni, vigile"},{t:"Cincinnati positiva 3/3, deficit a destra",req:['e:cinc'],h:"Cincinnati",k:1,c:1,ask:"La Cincinnati com'è?"},{t:"Vista bene l'ultima volta alle 9:15",req:['q:lkw'],h:"Ora in cui era stata vista bene",k:1,c:1,ask:"A che ora è stata vista bene l'ultima volta?"},{t:"Glicemia 112: ipoglicemia esclusa",req:['e:gli'],h:"Glicemia",k:1,c:1,ask:"Glicemia?"},{t:"In terapia anticoagulante",req:['q:tao'],h:"Terapia anticoagulante",k:1},{t:"PA 185/100, FC 88 irregolare",req:['e:pa','e:fc'],h:"Pressione e polso",k:1},{t:"Ho spento una pentola sul fuoco",k:0}],
+ok1:"Niguarda · Stroke Unit, percorso stroke attivato",ko1:"Pronto soccorso più vicino: senza dati completi niente percorso stroke"},
+car:[{l:"Sedia portantina fino all'ambulanza, poi barella con testa a 30°",v:1},{l:"La facciamo camminare sorreggendola",v:-1,f:"Ha un deficit di forza a destra: rischio di caduta."},{l:"Materassino a depressione",v:0,f:"Nessun trauma: immobilizzare fa solo perdere tempo."}],
+evt:{t:"In viaggio Anna ha un conato e vomita.",mon:{fc:'92',pa:'190/100',spo2:'95%'},sk:'n',o:[{l:"La metto sul fianco, aspiro il cavo orale e rivaluto le vie aeree",v:1},{l:"La faccio sedere dritta e le do un fazzoletto",v:-1,f:"Con la deglutizione compromessa vanno protette le vie aeree: fianco e aspiratore."},{l:"Faccio fermare l'ambulanza e aspetto che passi",v:-1,f:"Si gestisce in movimento: fermarsi costa minuti a un ictus."}],after:"Vie aeree libere. All'arrivo il neurologo vi aspetta già in sala."},
+hand:[{t:"Vista bene l'ultima volta alle 9:15",k:1},{t:"Cincinnati 3/3, deficit a destra",k:1},{t:"Anticoagulante, consegno la scatola",k:1},{t:"Glicemia 112, PA 185/100",k:1},{t:"Vomito in viaggio, vie aeree protette",k:1},{t:"Vaccino antinfluenzale fatto",k:0}],
+rien:'3',rienWhy:"Sospetto ictus in finestra terapeutica: paziente tempo-dipendente, rientro 3."},
+
+{id:'caduta',title:'Caduta in casa',diff:1,ora:'10:12',inv:['K','C01','verde'],addr:'Via Washington 47, Milano',det:'2° piano senza ascensore, porta aperta dalla vicina',note:'Donna, 86 anni, a terra, non riesce ad alzarsi. Cosciente.',travel:9,toHosp:10,target:22,
+set:'corridoio',pt:{pose:'lie',x:262,sk:'p',c:'#6d8fb3',h:'#d8d5d0',long:1},by:[{x:60,c:'#a0773a',h:'#8b8178',long:1,w:'Vicina'}],hz:['rug'],
+road:[['SOREU',"MSB Navigli 12, anziana caduta, la vicina è con lei."],['Autista',"Washington, secondo piano senza ascensore. Ci servirà il telo per le scale."]],
+arrive:"La vicina vi apre. Corridoio stretto con un tappeto arricciato; la signora è a terra vicino al bagno.",
+voices:[{at:0,w:'Vicina',t:"L'ho sentita chiamare dal pianerottolo. Chissà da quanto era lì."},{at:10,w:'Maria',t:"Mi fa male, non mi tocchi la gamba…"}],
+scene:[{l:"Tolgo il tappeto e libero il passaggio per la barella",v:1,f:"Il tappeto ha fatto cadere lei: non deve far cadere voi con la barella.",rm:'rug'},{l:"Chiamo la Polizia Locale",v:-1,f:"La vicina vi ha aperto: nessun motivo per altre forze."}],
+p:{n:'Maria L.',a:86,i:"A terra sul fianco, lamenta dolore all'anca destra. Ha un piccolo taglio sul sopracciglio."},
+mat:['zaino','dae','cucchiaio','materassino'],
+hint:"Anziana caduta: perché è caduta, se ha battuto la testa, se prende anticoagulanti e da quanto è a terra.",
+res:{cosc:['A','Vigile, orientata, ricorda la caduta'],fr:['18/min','Regolare'],spo2:['95%',''],fc:['92 bpm','Ritmico'],pa:['140/80',''],cute:['Pallida, fresca','A terra da tempo'],tp:['Arto dx accorciato ed extraruotato',"Dolore all'anca destra, ferita di 2 cm al sopracciglio"],temp:['35,6 °C','Lieve ipotermia'],nrs:['7/10','Al minimo movimento']},
+ess:['cosc','vie','fr','spo2','fc','pa','tp','temp','nrs'],
+qs:[{id:'din',q:"Com'è caduta? Ha avuto un capogiro prima?",a:"Sono inciampata nel tappeto. Nessun capogiro.",k:2,cat:'dinamica'},
+{id:'testa',q:"Ha battuto la testa? Ha perso conoscenza?",a:"Ho battuto qui sul sopracciglio, ma mi ricordo tutto.",k:2,cat:'dinamica'},
+{id:'tao',q:"Prende farmaci per il sangue?",a:"Sì, il Coumadin, per la valvola del cuore.",k:2,cat:'farmaci'},
+{id:'tempo',q:"Da quanto tempo è a terra?",a:"Dalle sette di stamattina… non arrivavo al telefono.",k:2,cat:'tempi'},
+{id:'pat',q:"Ha altre malattie? Allergie?",a:"La valvola e l'artrosi. Allergie no.",k:1,cat:'storia'},
+{id:'sola',q:"Vive da sola? Chi possiamo avvisare?",a:"Sì, mia figlia abita a Monza. Il numero è sul frigo.",k:1,cat:'contesto'},
+{id:'anim',q:"Ha animali in casa?",a:"Un canarino.",k:0}],
+ints:[{l:"Immobilizzo con barella a cucchiaio e materassino a depressione",v:1,f:"Si immobilizza nella posizione trovata, senza forzare l'arto.",cat:'immobilizzazione'},
+{l:"Medico la ferita al sopracciglio",v:1,f:"Con l'anticoagulante anche una piccola ferita sanguina a lungo.",cat:'ferita'},
+{l:"La copro con il telo isotermico",v:1,f:"A terra da ore e a 35,6 °C: va protetta dal freddo.",cat:'temperatura'},
+{l:"Raddrizzo la gamba per allinearla",v:-1,f:"Le fratture non si riducono: si immobilizzano come si trovano."},
+{l:"La aiuto ad alzarsi per vedere se cammina",v:-1,f:"Arto accorciato ed extraruotato: sospetta frattura di femore, non si carica."},
+{l:"Le do un antidolorifico che ha in casa",v:-1,f:"Il soccorritore non somministra farmaci."}],
+soreu:{g:'giallo',ok:[],why:"Inviata in verde, ma trauma cranico in anticoagulante e sospetta frattura di femore: si comunica in giallo.",msa:false,msaT:"",
+items:[{t:"Donna 86 anni, vigile e orientata"},{t:"Sospetta frattura di femore destro",req:['e:tp'],h:"Esame testa-piedi",k:1},{t:"Trauma cranico minore senza perdita di coscienza",req:['q:testa'],h:"Trauma cranico",k:1,c:1,ask:"Ha battuto la testa?"},{t:"In terapia anticoagulante (Coumadin)",req:['q:tao'],h:"Terapia anticoagulante",k:1,c:1,ask:"Prende anticoagulanti?"},{t:"A terra da circa 3 ore, T 35,6 °C",req:['q:tempo','e:temp'],h:"Tempo a terra e temperatura",k:1},{t:"Parametri stabili",req:['e:pa','e:fc','e:spo2'],h:"Parametri",k:1},{t:"Ha un canarino",req:['q:anim'],h:"Animali",k:0}],
+ok1:"San Carlo · PS con TC, trauma cranico in TAO segnalato",ko1:"Pronto soccorso più vicino senza TC prioritaria"},
+car:[{l:"Cucchiaio e materassino a depressione, giù dalle scale con il telo",v:1},{l:"Sedia portantina",v:-1,f:"Con una sospetta frattura di femore stare seduti è dolorosissimo e sposta la frattura."},{l:"Barella autocaricante fino in casa",v:0,f:"Corridoio stretto e niente ascensore: non passa."}],
+evt:{t:"In viaggio Maria è sempre più sonnolenta: apre gli occhi solo se la chiami. La pupilla sinistra è più larga.",mon:{fc:'64',pa:'175/95',spo2:'95%'},sk:'p',o:[{l:"Rivaluto ABCDE, avviso subito la SOREU e chiedo di rivedere codice e destinazione",v:1},{l:"La lascio riposare, è stanca dopo ore a terra",v:-1,f:"Calo di coscienza e pupille diverse in anticoagulante: possibile emorragia cerebrale."},{l:"Le do da bere qualcosa di zuccherato",v:-1,f:"Paziente soporosa: niente per bocca, rischio di inalazione."}],after:"La SOREU vi devia sul trauma center e fa preparare la TC."},
+hand:[{t:"Trauma cranico in TAO, calo di coscienza in viaggio e anisocoria",k:1},{t:"Sospetta frattura di femore destro",k:1},{t:"A terra circa 3 ore, lieve ipotermia",k:1},{t:"Coumadin, valvola cardiaca",k:1},{t:"Vive sola, figlia a Monza",k:1},{t:"Ha un canarino",k:0}],
+rien:'3',rienWhy:"Il calo di coscienza in anticoagulante la rende critica: rientro 3."},
+
+{id:'acr',title:'Arresto cardiaco in palestra',diff:3,ora:'18:47',inv:['Y','C02','rosso'],addr:'Palestra di Via Pacini 12, Milano',det:'Piano terra, sala pesi in fondo',note:'Uomo crollato a terra, non risponde, respiro anomalo. Istruttore in linea, guidato al massaggio.',travel:5,toHosp:8,target:30,rule:'acr',
+set:'palestra',pt:{pose:'lie',x:250,sk:'c',c:'#2e3440',p:'#3b4a63',h:'#3a2c22'},by:[{x:320,c:'#e04848',h:'#1e1a18',w:'Istruttore'}],hz:[],
+road:[['SOREU',"MSB Navigli 12, ACR in palestra, l'istruttore sta massaggiando. MSA in arrivo."],['CS',"Appena entriamo: coscienza, respiro, si comprime. Il DAE lo attacchi tu."],['Autista',"Tre minuti, sto entrando in Pacini."]],
+arrive:"L'istruttore è in ginocchio, sfinito, che massaggia. Il DAE della palestra è ancora nella sua teca.",
+voices:[{at:0,w:'Istruttore',t:"È crollato dal tapis roulant! Io massaggio, ma nessuno sa usare il DAE!"},{at:3,w:'Istruttore',t:"Ditemi cosa devo fare!"}],
+scene:[{l:"Faccio allontanare i curiosi e libero spazio intorno al paziente",v:1,f:"Serve spazio per RCP e DAE, e nessuno deve toccare il paziente durante lo shock."},{l:"Aspetto che l'istruttore finisca il ciclo prima di avvicinarmi",v:-1,f:"Si subentra subito: l'istruttore è stanco e le compressioni stanno peggiorando."}],
+p:{n:'Stefano, circa 52 anni',a:52,i:"Supino sul pavimento, grigio in volto, immobile. Respiri rari e rumorosi."},
+mat:['zaino','dae','o2','asp'],
+hint:"Arresto: coscienza, respiro e polso in 10 secondi, poi compressioni subito e DAE. Nient'altro prima.",
+res:{cosc:['U','Non risponde'],vie:['Da aprire','Iperestensione del capo, nessun corpo estraneo'],fr:['Gasping','Non respira normalmente'],spo2:['Non rilevabile',''],fc:['Assente','Polso carotideo assente'],pa:['Non rilevabile',''],cute:['Cianotica','Grigia, fredda'],ricap:['>4 s',''],cinc:['Non eseguibile',''],pup:['Midriatiche',''],gli:['118 mg/dl',''],tp:['Negativo',''],temp:['36,2 °C',''],nrs:['Non valutabile','']},
+ess:['cosc','vie','fr','fc'],
+qs:[{id:'quando',q:"Quando è crollato? Qualcuno l'ha visto?",a:"Quattro minuti fa, l'ho visto io. Ho iniziato a massaggiare subito.",w:'Istruttore',k:2,cat:'tempi'},
+{id:'prima',q:"Prima di cadere ha detto qualcosa?",a:"Si è toccato il petto e ha detto che non stava bene.",w:'Istruttore',k:1,cat:'sintomo'},
+{id:'chi',q:"Sapete chi è? Malattie note?",a:"Stefano, 52 anni. Iscritto da poco, non so altro.",w:'Istruttore',k:1,cat:'contesto'},
+{id:'abb',q:"Da quanto si allena qui?",a:"Un paio di mesi.",w:'Istruttore',k:0}],
+ints:[{l:"Inizio subito le compressioni toraciche 30:2",v:1,f:"Ogni minuto senza RCP riduce la sopravvivenza di circa il 10%.",cat:'rcp'},
+{l:"Applico il DAE e seguo le indicazioni vocali",v:1,f:"La defibrillazione precoce è l'intervento che salva di più.",cat:'dae'},
+{l:"Ventilo con pallone-maschera e ossigeno",v:1,f:"Due ventilazioni ogni 30 compressioni, con ossigeno.",cat:'ventilazione'},
+{l:"Misuro pressione e saturazione prima di iniziare",v:-1,f:"In arresto non si misura nulla: si comprime."},
+{l:"Lo metto in posizione laterale di sicurezza",v:-1,f:"La PLS è per chi respira: lui è in arresto."},
+{l:"Aspetto l'MSA per iniziare la RCP",v:-1,f:"La RCP è compito di chi arriva per primo, MSB compreso."}],
+fx:[{when:'int',i:1,set:{},v:{w:'DAE',t:"Analisi in corso… Shock consigliato. Allontanarsi. Shock erogato. Riprendere la RCP."}},{when:'time',after:2,unless:0,v:{w:'Istruttore',t:"Ma non lo massaggiate più?!"},note:"Sono passati più di 2 minuti senza compressioni dopo il vostro arrivo."}],
+soreu:{g:'rosso',ok:[],why:"Arresto cardiaco: sempre rosso.",msa:true,msaT:"L'MSA con il medico arriva tra 4 minuti: continuate la RCP.",
+items:[{t:"Uomo circa 52 anni"},{t:"ACR testimoniato circa 4 minuti prima del nostro arrivo, RCP dell'astante",req:['q:quando'],h:"Ora dell'arresto e RCP degli astanti",k:1,c:1,ask:"Quando è avvenuto l'arresto? Testimoniato?"},{t:"RCP in corso da parte nostra",req:['i:0'],h:"RCP",k:1,c:1,ask:"State facendo la RCP?"},{t:"DAE applicato: 1 shock erogato",req:['i:1'],h:"DAE",k:1,c:1,ask:"Il DAE cosa dice?"},{t:"Dolore toracico prima del crollo",req:['q:prima'],h:"Sintomi prima del crollo",k:1},{t:"Iscritto da un paio di mesi",req:['q:abb'],h:"Abbonamento",k:0}],
+ok1:"San Raffaele · emodinamica H24, dopo il ROSC con l'MSA",ko1:"Pronto soccorso più vicino, senza emodinamica"},
+car:[{l:"RCP sul posto fino all'MSA; carico solo dopo il ROSC, con il medico",v:1},{l:"Carico subito e corro con la RCP in movimento",v:-1,f:"La RCP in movimento è poco efficace: si rianima sul posto e si trasporta dopo il ROSC."},{l:"Sospendo la RCP per caricarlo più in fretta",v:-1,f:"Ogni pausa nelle compressioni riduce le possibilità di ripresa."}],
+evt:{t:"Dopo il secondo shock il cuore riparte. In ambulanza, con il medico dell'MSA: Stefano ha polso ma respira poco.",mon:{fc:'108',pa:'100/60',spo2:'90%'},sk:'c',o:[{l:"Supporto il medico: ventilo con pallone e O₂, DAE collegato, ricontrollo il polso",v:1},{l:"Stacco il DAE, ormai il cuore è ripartito",v:-1,f:"Il rischio di nuovo arresto è alto: le piastre restano attaccate."},{l:"Lo metto seduto per farlo respirare meglio",v:-1,f:"Paziente instabile: resta supino, si ventila."}],after:"Stefano arriva in emodinamica con polso. L'istruttore ha fatto la differenza."},
+hand:[{t:"ACR testimoniato, RCP degli astanti immediata",k:1},{t:"2 shock erogati, ROSC dopo circa 12 minuti",k:1},{t:"Dolore toracico prima del crollo",k:1},{t:"Orari di arresto, primo shock e ROSC",k:1},{t:"Iscritto da un paio di mesi",k:0}],
+rien:'3',rienWhy:"Post-arresto: paziente critico, rientro 3."},
+
+{id:'asma',title:'Crisi respiratoria a scuola',diff:2,ora:'11:20',inv:['Q','C03','giallo'],addr:'Liceo di Via Lorenteggio 140, Milano',det:'Primo piano, aula 12. Vi aspetta il bidello',note:'Ragazza, 16 anni, non riesce a respirare. Asmatica nota.',travel:8,toHosp:9,target:15,
+set:'aula',pt:{pose:'tri',x:190,sk:'p',sw:1,c:'#d4824a',h:'#5a3a22',long:1},by:[{x:318,c:'#566b8a',h:'#9a9590',w:'Professoressa',long:1}],hz:['crowd'],
+road:[['SOREU',"MSB Navigli 12, ragazza asmatica, ha già usato il suo spray."],['CS',"Controlla il manometro della bombola, non vorrei sorprese."],['Autista',"Entro dal cancello sul retro, è più vicino all'aula."]],
+arrive:"Il bidello vi accompagna di corsa al primo piano. Dalla porta dell'aula sbirciano decine di compagni.",
+voices:[{at:0,w:'Professoressa',t:"Ha usato il suo spray due volte, ma non passa!"},{at:5,w:'Giulia S.',t:"Non… riesco… a prendere… aria…"}],
+scene:[{l:"Faccio uscire i compagni e lascio la porta libera",v:1,f:"Meno persone, meno ansia e più spazio per lavorare.",rm:'crowd'},{l:"Apro la finestra per far entrare aria",v:0,f:"Non cambia il quadro clinico: serve ossigeno."}],
+p:{n:'Giulia S.',a:16,i:"Seduta in avanti con le mani sulle ginocchia, respira a fatica. Si sente un sibilo."},
+mat:['zaino','dae','o2','sedia'],
+hint:"Dispnea: quanto è grave? Conta il respiro, guarda la saturazione, ascolta come parla. Poi chiedi dell'asma e del suo spray.",
+res:{cosc:['A','Vigile, molto ansiosa'],vie:['Pervie','Parla a frasi spezzate'],fr:['30/min','Sibili udibili, usa i muscoli del collo'],spo2:['90%','In aria ambiente'],fc:['124 bpm','Ritmico'],pa:['125/80',''],cute:['Pallida, sudata','Labbra un po\' violacee'],temp:['36,8 °C',''],nrs:['0/10','']},
+ess:['cosc','vie','fr','spo2','fc','cute'],
+qs:[{id:'asma',q:"Soffri d'asma? Da quanto hai questo attacco?",a:"Asma… da piccola… è iniziato… dopo educazione fisica… 40 minuti fa.",k:2,cat:'storia'},
+{id:'spray',q:"Hai usato il tuo spray? Quante volte?",a:"Due volte… non funziona.",k:2,cat:'farmaci'},
+{id:'ric',q:"Sei mai stata ricoverata per l'asma?",a:"Una volta… due anni fa.",k:2,cat:'storia'},
+{id:'cibo',q:"Hai mangiato qualcosa di nuovo? Punture?",a:"No… niente.",k:1,cat:'contesto'},
+{id:'all',q:"Hai allergie?",a:"Graminacee… e gatto.",k:1,cat:'farmaci'},
+{id:'materia',q:"Che lezione avevate?",a:"Educazione fisica, poi matematica.",w:'Professoressa',k:0}],
+ints:[{l:"Ossigeno ad alti flussi con maschera",v:1,f:"SpO₂ al 90%: l'ossigeno serve a tornare tra 94 e 98%.",cat:'ossigeno'},
+{l:"La lascio seduta come sta, appoggiata in avanti",v:1,f:"È la posizione che le fa usare meglio i muscoli del respiro.",cat:'posizione'},
+{l:"Le parlo con calma e la guido a respirare piano",v:1,f:"Ridurre l'ansia riduce il consumo di ossigeno.",cat:'comfort'},
+{l:"La faccio sdraiare per farla riposare",v:-1,f:"Sdraiata respira peggio: un dispnoico si lascia seduto."},
+{l:"La porto a piedi all'aria aperta",v:-1,f:"Lo sforzo peggiora la crisi."},
+{l:"Le faccio fare un altro puff del suo spray",v:0,f:"Dipende dal protocollo: va concordato con la SOREU."}],
+fx:[{when:'int',i:0,set:{spo2:['93%','In ossigeno, in lenta risalita']},v:{w:'Giulia S.',t:"Va… un po' meglio…"}},{when:'time',after:5,unless:0,set:{spo2:['87%','In aria ambiente'],cute:['Cianotica','Labbra viola']},v:{w:'Professoressa',t:"Ha le labbra viola! Fate qualcosa!"},note:"L'ossigeno è arrivato tardi: la saturazione è scesa all'87%."}],
+soreu:{g:'rosso',ok:['giallo'],why:"Frasi spezzate, FR 30 e SpO₂ 90%: crisi asmatica grave, rosso.",msa:true,msaT:"Vi mando l'MSA in rendez-vous lungo il percorso.",
+items:[{t:"Ragazza 16 anni, asmatica nota"},{t:"Crisi da 40 minuti, 2 puff senza beneficio",req:['q:asma','q:spray'],h:"Durata della crisi e terapia fatta",k:1,c:1,ask:"Da quanto dura? Ha usato i suoi farmaci?"},{t:"FR 30, SpO₂ 90%, FC 124, parla a frasi spezzate",req:['e:fr','e:spo2','e:fc'],h:"Parametri respiratori",k:1,c:1,ask:"Frequenza respiratoria e saturazione?"},{t:"Ricovero per asma due anni fa",req:['q:ric'],h:"Ricoveri precedenti",k:1},{t:"In ossigeno, in lieve miglioramento",req:['i:0'],h:"Ossigeno",k:1},{t:"La lezione era educazione fisica",req:['q:materia'],h:"Lezione",k:0}],
+ok1:"San Carlo · PS preallertato, MSA in rendez-vous",ko1:"San Carlo · non preallertato: il PS non vi aspetta"},
+car:[{l:"Sedia portantina, la teniamo seduta con l'ossigeno",v:1},{l:"Barella sdraiata",v:-1,f:"Sdraiata respira peggio."},{l:"Scende a piedi accompagnata",v:-1,f:"Lo sforzo peggiora la crisi."}],
+evt:{t:"In viaggio Giulia si agita: «Non respiro!». Il manometro della bombola portatile è a zero.",mon:{fc:'132',pa:'130/80',spo2:'88%'},sk:'c',o:[{l:"Passo subito all'ossigeno di bordo, la tengo seduta e avviso la SOREU",v:1},{l:"Le dico di calmarsi e respirare piano",v:-1,f:"La causa è l'ossigeno finito: va risolta subito."},{l:"Faccio fermare l'ambulanza per cambiare la bombola",v:-1,f:"C'è l'ossigeno centralizzato di bordo: nessun motivo di fermarsi."}],after:"Con l'ossigeno di bordo la saturazione risale. Lezione: la bombola si controlla a inizio turno."},
+hand:[{t:"Asmatica nota, crisi da circa un'ora, 2 puff senza beneficio",k:1},{t:"SpO₂ minima 88%, ora in ossigeno",k:1},{t:"Ricovero per asma due anni fa",k:1},{t:"Allergie a graminacee e gatto",k:1},{t:"Avevano educazione fisica",k:0}],
+rien:'3',rienWhy:"Crisi grave con desaturazione in viaggio: rientro 3."},
+
+{id:'ipo',title:'Uomo confuso in ufficio',diff:1,ora:'15:05',inv:['L','C08','giallo'],addr:'Via Melchiorre Gioia 22, Milano',det:'Ufficio al 6° piano, reception al piano terra',note:'Uomo, 45 anni, confuso e sudato. Diabetico secondo i colleghi.',travel:7,toHosp:8,target:18,rule:'gli',
+set:'ufficio',pt:{pose:'sit',x:110,sk:'p',sw:1,c:'#dfe6ee',p:'#2c3442',h:'#2a211b'},by:[{x:300,c:'#3b5e86',h:'#c4a073',long:1,w:'Collega'}],hz:[],
+road:[['SOREU',"MSB Navigli 12, uomo confuso in ufficio. I colleghi dicono che è diabetico."],['Autista',"Gioia a quest'ora scorre, quattro minuti."]],
+arrive:"La receptionist vi accompagna all'ascensore. Al sesto piano un capannello di colleghi preoccupati.",
+voices:[{at:0,w:'Collega',t:"Da un'ora risponde a caso. È diabetico, lo sappiamo tutti."},{at:5,w:'Luca B.',t:"Lasciatemi stare… sto bene… devo finire la presentazione…"}],
+scene:[{l:"Chiedo ai colleghi di lasciarci spazio, resta solo una persona",v:1,f:"Uno solo che lo conosce basta; gli altri aumentano la confusione."},{l:"Chiamo la sicurezza dell'edificio perché è agitato",v:-1,f:"È confuso, non pericoloso: si gestisce con calma."}],
+p:{n:'Luca B.',a:45,i:"Seduto alla scrivania, sudato fradicio, sguardo perso. Risponde a fatica."},
+mat:['zaino','dae','o2','sedia'],
+hint:"Confusione improvvisa in un diabetico: prima di tutto misura la glicemia. Poi capisci se ha mangiato.",
+res:{cosc:['A — confuso','Vigile ma disorientato nel tempo'],fr:['18/min',''],spo2:['98%',''],fc:['104 bpm','Ritmico'],pa:['135/85',''],cute:['Pallida, sudata','Fredda e bagnata'],cinc:['Dubbia','Volto simmetrico, braccia ok, eloquio impastato'],gli:['41 mg/dl','Ipoglicemia'],temp:['36,3 °C','']},
+ess:['cosc','vie','fr','spo2','fc','cute','gli'],
+qs:[{id:'dia',q:"È diabetico? Usa l'insulina?",a:"Sì, fa l'insulina, ha la penna nello zaino.",w:'Collega',k:2,cat:'storia'},
+{id:'pasto',q:"Ha mangiato oggi?",a:"Ha saltato il pranzo per una riunione che non finiva più.",w:'Collega',k:2,cat:'contesto'},
+{id:'da',q:"Da quanto è così?",a:"Da circa un'ora, sempre peggio.",w:'Collega',k:2,cat:'tempi'},
+{id:'testa',q:"È caduto? Ha battuto la testa?",a:"No, è sempre stato seduto.",w:'Collega',k:1,cat:'dinamica'},
+{id:'alc',q:"Ha bevuto alcolici?",a:"No, è in ufficio!",w:'Collega',k:1,cat:'contesto'},
+{id:'lav',q:"Che lavoro fa?",a:"Commerciale, è sempre di corsa.",w:'Collega',k:0}],
+ints:[{l:"Gli do zucchero in bustina: è vigile e deglutisce bene",v:1,f:"Ipoglicemia in paziente cosciente che deglutisce: zuccheri per bocca, come da protocollo.",cat:'zucchero'},
+{l:"Lo rassicuro e resto con lui, senza contraddirlo",v:1,f:"Il confuso si calma con la voce, non con la forza.",cat:'comfort'},
+{l:"Gli faccio la sua insulina, era l'ora",v:-1,f:"Peggiorerebbe l'ipoglicemia: mai."},
+{l:"Gli do un bicchiere d'acqua e lo lascio riposare",v:-1,f:"L'acqua non risolve un'ipoglicemia."},
+{l:"Lo faccio sdraiare a terra con le gambe alzate",v:0,f:"Non serve: non è ipoteso."}],
+fx:[{when:'int',i:0,set:{cosc:['A','Più lucido, orientato'],gli:['76 mg/dl','In risalita dopo lo zucchero']},v:{w:'Luca B.',t:"…Scusate… Cosa è successo? Che ore sono?"}}],
+soreu:{g:'giallo',ok:[],why:"Alterazione della coscienza da ipoglicemia: giallo anche se migliora.",msa:false,msaT:"",
+items:[{t:"Uomo 45 anni, confuso e sudato"},{t:"Diabetico in insulina",req:['q:dia'],h:"Diabete e terapia",k:1},{t:"Glicemia 41, confuso e sudato",req:['e:gli'],h:"Glicemia",k:1,c:1,ask:"Avete misurato la glicemia?"},{t:"Zucchero per bocca: ora più lucido",req:['i:0'],h:"Trattamento",k:1},{t:"Ha saltato il pranzo",req:['q:pasto'],h:"Ultimo pasto",k:1},{t:"Fa il commerciale",req:['q:lav'],h:"Lavoro",k:0}],
+ok1:"Fatebenefratelli · Pronto soccorso",ko1:"Senza glicemia la SOREU sospetta un ictus: Stroke Unit di Niguarda, più lontano e inutile"},
+car:[{l:"Sedia portantina fino all'ambulanza",v:1},{l:"Lo accompagniamo a piedi, ora sta meglio",v:0,f:"Può ricadere: meglio la sedia."},{l:"Barella a cucchiaio",v:-1,f:"Nessun trauma: presidio sbagliato."}],
+evt:{t:"In viaggio Luca torna confuso e ricomincia a sudare.",mon:{fc:'102',pa:'130/80',spo2:'98%'},sk:'p',o:[{l:"Rimisuro la glicemia (52), avviso la SOREU, altro zucchero se deglutisce",v:1},{l:"È stanco, lo lascio dormire",v:-1,f:"Un'ipoglicemia può tornare: si rimisura."},{l:"Gli do dell'acqua",v:-1,f:"Serve zucchero, non acqua."}],after:"Dopo il secondo zucchero Luca torna lucido e si scusa per tutto il viaggio."},
+hand:[{t:"Diabetico in insulina, ha saltato il pranzo",k:1},{t:"Glicemia 41, poi 76 dopo zucchero, ricaduta a 52 in viaggio",k:1},{t:"Due dosi di zucchero per bocca",k:1},{t:"Nessun trauma",k:1},{t:"Fa il commerciale",k:0}],
+rien:'2',rienWhy:"Ipoglicemia recidivante ma corretta: mediamente critico, rientro 2."},
+
+{id:'moto',title:'Incidente in moto',diff:3,ora:'17:58',inv:['S','C01','rosso'],addr:"Viale Fulvio Testi, angolo Via Ca' Granda",det:'Carreggiata nord, incrocio con semaforo',note:'Auto contro moto, motociclista a terra, cosciente. Dinamica maggiore.',travel:4,toHosp:5,target:15,rule:'x',
+set:'strada',pt:{pose:'lie',x:240,y:204,sk:'p',c:'#3a5f8a',p:'#33404f',helm:1},by:[{x:330,c:'#7a8a96',h:'#3a2c22',w:'Automobilista'}],hz:['traffic'],props:['car','moto'],
+road:[['SOREU',"MSB Navigli 12, motociclista a terra in Fulvio Testi, dinamica maggiore. MSA allertata."],['Autista',"Arrivo dalla corsia preferenziale, mi metto di traverso a proteggervi."],['CS',"Prima la sicurezza, poi le emorragie. Poi tutto il resto."]],
+arrive:"Le auto passano a pochi metri. Una moto a terra in mezzo all'incrocio, il motociclista vicino al marciapiede, sangue sull'asfalto.",
+voices:[{at:0,w:'Automobilista',t:"Non l'ho visto! È passato col giallo, l'ho preso di lato!"},{at:3,w:'Marco D.',t:"La gamba… non sento più la gamba…"}],
+scene:[{l:"Ambulanza di traverso a protezione, lampeggianti accesi",v:1,f:"L'ambulanza è il vostro scudo dal traffico.",rm:'traffic',add:'cones'},{l:"Chiedo alla SOREU la Polizia Locale per la viabilità",v:1,f:"Gestire il traffico non è compito vostro."},{l:"Dirigo io il traffico finché arriva qualcuno",v:-1,f:"Così togli un soccorritore al paziente e ti esponi."}],
+p:{n:'Marco D.',a:30,i:"A terra supino con il casco integrale, una pozza di sangue sotto la coscia destra."},
+mat:['zaino','dae','o2','cucchiaio','materassino','collare'],
+hint:"Trauma maggiore: X prima di tutto, le emorragie massive. Poi ABCDE, mantenendo il capo in asse.",
+res:{emo:['Emorragia massiva','Sangue che pulsa dalla coscia destra'],cosc:['A','Vigile, agitato, ricorda tutto'],fr:['24/min',''],spo2:['95%',''],fc:['118 bpm','Polso radiale debole'],pa:['105/70',''],cute:['Pallida, fredda','Sudata'],ricap:['3 s','Rallentato'],tp:['Coscia dx deformata','Ferita sanguinante alla coscia destra, dolore al bacino'],temp:['35,9 °C',''],nrs:['9/10','']},
+ess:['emo','cosc','vie','fr','spo2','fc','pa','cute','tp'],
+qs:[{id:'din',q:"Com'è successo? A che velocità andava?",a:"L'ho preso di lato all'incrocio, andava forte, è volato per due metri.",w:'Automobilista',k:2,cat:'dinamica'},
+{id:'pdc',q:"Hai perso conoscenza?",a:"No… mi ricordo tutto.",k:2,cat:'dinamica'},
+{id:'dove',q:"Dove ti fa male?",a:"La gamba… e il bacino.",k:2,cat:'sintomo'},
+{id:'pat',q:"Hai malattie, prendi farmaci, allergie?",a:"No, niente.",k:1,cat:'storia'},
+{id:'ass',q:"Ha l'assicurazione?",a:"Ma che domanda è?",w:'Automobilista',k:0}],
+ints:[{l:"Tourniquet alla radice della coscia destra, annoto l'ora",v:1,f:"Emorragia massiva di un arto: il tourniquet viene prima di tutto.",cat:'emorragia'},
+{l:"Stabilizzo manualmente il capo",v:1,f:"Dinamica maggiore: il rachide va protetto.",cat:'rachide'},
+{l:"Rimuovo il casco in due, con tecnica",v:1,f:"Serve per valutare e gestire le vie aeree, sempre in due.",cat:'rachide'},
+{l:"Lo copro con il telo isotermico",v:1,f:"Il freddo peggiora lo shock e la coagulazione.",cat:'temperatura'},
+{l:"Tolgo il casco da solo, tirando",v:-1,f:"Da solo non si mantiene l'asse: si rischia la lesione midollare."},
+{l:"Gli do da bere: ha sete",v:-1,f:"Paziente da sala operatoria: niente per bocca."}],
+fx:[{when:'time',after:3,unless:0,set:{pa:['85/50',''],fc:['132 bpm','Radiale appena percepibile'],cute:['Grigia','Fredda e sudata']},v:{w:'Automobilista',t:"C'è sangue dappertutto!"},note:"Il tourniquet è arrivato tardi: il paziente è entrato in shock."}],
+soreu:{g:'rosso',ok:[],why:"Dinamica maggiore con emorragia massiva e segni di shock: rosso.",msa:true,msaT:"L'MSA arriva tra 3 minuti, carico e partenza appena pronti.",
+items:[{t:"Uomo 30 anni, motociclista, vigile"},{t:"Dinamica maggiore: urto laterale, sbalzato 2 metri",req:['q:din'],h:"Dinamica",k:1,c:1,ask:"Com'è la dinamica?"},{t:"Emorragia massiva coscia destra, tourniquet posizionato",req:['e:emo','i:0'],h:"Emorragie e tourniquet",k:1,c:1,ask:"Emorragie? Avete messo il tourniquet?"},{t:"FC 118, PA 105/70, cute fredda: segni di shock",req:['e:fc','e:pa'],h:"Parametri di circolo",k:1,c:1,ask:"Frequenza e pressione?"},{t:"Dolore al bacino",req:['q:dove'],h:"Sedi del dolore",k:1},{t:"L'automobilista dice che è passato col giallo",req:['q:din'],h:"Responsabilità",k:0}],
+ok1:"Niguarda · Trauma Center (CTS) preallertato",ko1:"PS più vicino, non trauma center: servirà un secondo trasferimento"},
+car:[{l:"Cucchiaio e materassino a depressione, mantenendo l'asse",v:1},{l:"Collare e tavola spinale anche per il viaggio",v:0,f:"La tavola serve per estricare: per il trasporto meglio il materassino."},{l:"Lo alziamo in due e lo mettiamo in barella",v:-1,f:"Senza presidi si perde l'asse e si muove il bacino."}],
+evt:{t:"In viaggio: Marco è molto pallido e sonnolento. Il tourniquet tiene.",mon:{fc:'132',pa:'85/50',spo2:'94%'},sk:'c',o:[{l:"Copro, rivaluto ABCDE, ricontrollo il tourniquet, avviso la SOREU",v:1},{l:"Allento il tourniquet per far circolare il sangue",v:-1,f:"Un tourniquet non si allenta: lo gestisce l'ospedale."},{l:"Gli alzo le gambe in barella",v:-1,f:"Con bacino e coscia lesionati non si mobilizzano gli arti."}],after:"Il trauma team è in sala d'emergenza ad aspettarvi."},
+hand:[{t:"Dinamica maggiore, urto laterale auto-moto",k:1},{t:"Emorragia massiva coscia destra, tourniquet alle ore indicate",k:1},{t:"Shock: PA 85/50, FC 132",k:1},{t:"Dolore al bacino",k:1},{t:"Passato col giallo secondo l'automobilista",k:0}],
+rien:'3',rienWhy:"Trauma maggiore in shock: rientro 3."},
+
+{id:'alcol',title:'Ragazzo a terra ai Navigli',diff:2,ora:'01:42',inv:['S','C07','giallo'],addr:'Alzaia Naviglio Grande, altezza Vicolo dei Lavandai',det:'Lato pedonale, molta gente',note:'Ragazzo, 20 anni, a terra, risponde poco. Amici sul posto.',travel:6,toHosp:7,target:18,night:1,
+set:'navigli',pt:{pose:'lie',x:230,sk:'p',c:'#5d7d3b',p:'#2a3a52',h:'#b08850'},by:[{x:300,c:'#b84a4a',h:'#1e1a18',w:'Amico'},{x:330,c:'#4a6db8',h:'#e0c070',long:1,w:'Amica'}],hz:['crowd','glass'],
+road:[['SOREU',"MSB Navigli 12, ragazzo a terra in Alzaia, amici sul posto. Zona affollata."],['Autista',"Sabato sera ai Navigli… lascio il mezzo sul ponte e venite a piedi."],['CS',"Occhi aperti sulla scena prima che sul paziente."]],
+arrive:"Musica, gente ovunque, bottiglie a terra. Un ragazzo è sdraiato sul marciapiede, gli amici intorno che cercano di tirarlo su.",
+voices:[{at:0,w:'Amico',t:"Ha bevuto un po' troppo, tutto qui. Non serve l'ospedale, vero?"},{at:6,w:'Amica',t:"Matteo! Matteo, mi senti?"}],
+scene:[{l:"Chiedo agli amici di allargare e tenere lontani i curiosi",v:1,f:"Una folla stringe la scena e vi espone.",rm:'crowd'},{l:"Allontano i vetri rotti dal paziente",v:1,f:"Vetri a terra: rischio di tagli per voi e per lui.",rm:'glass'},{l:"Rinuncio: con questa confusione non si lavora",v:-1,f:"La scena si mette in sicurezza, non si abbandona. Se degenera si chiedono le forze dell'ordine."}],
+p:{n:'Matteo',a:20,i:"Sdraiato sul marciapiede, occhi chiusi, odore di alcol. Ha vomitato."},
+mat:['zaino','dae','o2','asp','cucchiaio'],
+hint:"Alterazione di coscienza: non fidarti dell'«ha solo bevuto». Vie aeree, glicemia, trauma cranico, temperatura.",
+res:{cosc:['V','Risponde solo se chiamato a voce alta'],vie:['A rischio','Residui di vomito in bocca'],fr:['12/min','Respiro lento'],spo2:['94%',''],fc:['96 bpm',''],pa:['110/70',''],cute:['Pallida, fredda','Vestiti bagnati'],pup:['Isocoriche','Un po\' lente'],gli:['88 mg/dl',''],tp:['Escoriazione frontale','Piccolo ematoma sulla fronte'],temp:['35,4 °C','Ipotermia'],nrs:['Non valutabile','']},
+ess:['cosc','vie','fr','spo2','fc','gli','tp','temp'],
+qs:[{id:'bev',q:"Cosa ha bevuto? Da quanto?",a:"Shottini e spritz da stasera alle nove… tanti.",w:'Amico',k:2,cat:'contesto'},
+{id:'droghe',q:"Ha preso anche altro? Pastiglie, droghe? Non siamo la polizia.",a:"Non lo so… non credo… forse una canna.",w:'Amica',k:2,cat:'contesto'},
+{id:'caduto',q:"È caduto? Ha battuto la testa?",a:"È scivolato sul gradino e ha sbattuto la fronte.",w:'Amica',k:2,cat:'dinamica'},
+{id:'pat',q:"Ha malattie, prende farmaci?",a:"Non che sappiamo.",w:'Amico',k:1,cat:'storia'},
+{id:'nome',q:"Come si chiama, quanti anni ha?",a:"Matteo, 20 anni.",w:'Amica',k:1,cat:'contesto'},
+{id:'loc',q:"In che locale eravate?",a:"In tre o quattro posti, non ricordo.",w:'Amico',k:0}],
+ints:[{l:"Posizione laterale di sicurezza",v:1,f:"Ha vomitato e risponde poco: le vie aeree vanno protette.",cat:'posizione'},
+{l:"Aspiro il cavo orale",v:1,f:"Residui di vomito: vanno tolti prima che li inali.",cat:'vie aeree'},
+{l:"Lo copro con il telo isotermico",v:1,f:"35,4 °C a novembre: l'ipotermia peggiora tutto.",cat:'temperatura'},
+{l:"Gli faccio bere acqua per diluire l'alcol",v:-1,f:"Coscienza alterata: niente per bocca."},
+{l:"Lo scuoto per svegliarlo",v:-1,f:"Possibile trauma cranico: niente scossoni."},
+{l:"Lo lascio agli amici, deve solo smaltire",v:-1,f:"Coscienza alterata, ipotermia e trauma cranico: va trasportato."}],
+fx:[{when:'time',after:4,unless:0,set:{vie:['Ostruzione parziale','Gorgoglio, vomito in bocca'],spo2:['89%','']},v:{w:'Amico',t:"Fa un rumore strano quando respira!"},note:"Senza posizione laterale le vie aeree si sono ostruite."}],
+soreu:{g:'giallo',ok:['rosso'],why:"Coscienza alterata (V) con trauma cranico e ipotermia: giallo.",msa:false,msaT:"",
+items:[{t:"Ragazzo 20 anni, risponde solo alla voce"},{t:"Intossicazione alcolica, possibili altre sostanze",req:['q:bev','q:droghe'],h:"Cosa ha assunto",k:1,c:1,ask:"Cosa ha assunto?"},{t:"Caduto, trauma cranico con ematoma frontale",req:['q:caduto','e:tp'],h:"Trauma cranico",k:1,c:1,ask:"Ha battuto la testa?"},{t:"T 35,4 °C",req:['e:temp'],h:"Temperatura",k:1},{t:"Glicemia 88",req:['e:gli'],h:"Glicemia",k:1},{t:"Ha vomitato, è in laterale",req:['i:0'],h:"Posizione",k:1},{t:"Hanno girato tre o quattro locali",req:['q:loc'],h:"Locali",k:0}],
+ok1:"San Paolo · PS con TC per il trauma cranico",ko1:"San Paolo · senza segnalazione del trauma: nessuna TC prioritaria"},
+car:[{l:"Barella in posizione laterale di sicurezza",v:1},{l:"Sedia portantina",v:-1,f:"Non controlla il tronco e le vie aeree: rischio di inalazione."},{l:"Barella supino a schiena dritta",v:-1,f:"Se vomita da supino, inala."}],
+evt:{t:"In viaggio Matteo si sveglia agitato e prova a slacciarsi le cinture.",mon:{fc:'110',pa:'120/75',spo2:'95%'},sk:'p',o:[{l:"Lo chiamo per nome, lo rassicuro con calma, lo tengo in sicurezza e avviso la SOREU",v:1},{l:"Lo blocco stretto alla barella",v:-1,f:"Il contenimento fisico non spetta a te: si usa la voce e si avvisa la centrale."},{l:"Lo lascio fare, si calmerà",v:-1,f:"In movimento un paziente slegato è un pericolo per sé e per voi."}],after:"Matteo si calma e chiede scusa. Arriva al PS con l'amica."},
+hand:[{t:"Intossicazione alcolica, forse cannabis",k:1},{t:"Trauma cranico con ematoma frontale",k:1},{t:"Ipotermia 35,4 °C",k:1},{t:"Vomito, protetto in laterale; agitazione in viaggio",k:1},{t:"Hanno girato tre o quattro locali",k:0}],
+rien:'2',rienWhy:"Coscienza in miglioramento, parametri stabili: rientro 2."},
+
+{id:'parto',title:'Travaglio di notte',diff:3,ora:'05:20',inv:['K','C14','giallo'],addr:'Piazzale Corvetto 6, Milano',det:'4° piano con ascensore',note:'Donna, 34 anni, 39 settimane, contrazioni ravvicinate. Terzo figlio.',travel:6,toHosp:9,target:18,night:1,
+set:'camera',pt:{pose:'sit',x:232,sk:'n',c:'#d98aa8',h:'#3a2416',long:1},by:[{x:320,c:'#4d5f73',h:'#1f1a16',w:'Compagno'}],hz:[],
+road:[['SOREU',"MSB Navigli 12, travaglio, terzigravida. Valutate se il parto è imminente."],['CS',"Kit parto e telini caldi pronti in ambulanza."],['Autista',"Notte libera, in cinque minuti siamo lì."]],
+arrive:"Il compagno vi aspetta in ascensore in pigiama. Dalla camera si sente una contrazione.",
+voices:[{at:0,w:'Compagno',t:"Le acque si sono rotte mezz'ora fa! Gli altri due sono nati velocissimi!"},{at:6,w:'Sara',t:"Arriva… un'altra…"}],
+scene:[{l:"Chiedo al compagno di accendere le luci e preparare documenti e borsa",v:1,f:"Luce per lavorare, documenti pronti: si parte prima."},{l:"Gli chiedo di aspettare fuori dalla stanza",v:0,f:"Non serve: può restare e aiutare."}],
+p:{n:'Sara',a:34,i:"Seduta sul bordo del letto, si tiene la pancia. Respira forte durante la contrazione."},
+mat:['zaino','dae','o2','sedia'],
+hint:"Travaglio: settimane, contrazioni ogni quanto, acque rotte e di che colore, se sente di spingere. Così capisci se c'è tempo.",
+res:{fr:['20/min',''],spo2:['98%',''],fc:['100 bpm',''],pa:['120/75',''],tp:['Nessuna perdita di sangue','Liquido chiaro sul pigiama'],temp:['36,8 °C',''],nrs:['9/10','Durante la contrazione']},
+ess:['cosc','fr','spo2','fc','pa'],
+qs:[{id:'sett',q:"Di quante settimane è? La gravidanza è regolare?",a:"39 settimane, tutto regolare.",k:2,cat:'storia'},
+{id:'contr',q:"Ogni quanto arrivano le contrazioni?",a:"Ogni quattro minuti, durano un minuto.",k:2,cat:'sintomo'},
+{id:'acque',q:"Si sono rotte le acque? Di che colore era il liquido?",a:"Mezz'ora fa, era chiaro.",k:2,cat:'tempi'},
+{id:'spinta',q:"Sente il bisogno di spingere?",a:"Non ancora… ma è vicino.",k:2,cat:'sintomo'},
+{id:'parti',q:"Come sono andati gli altri parti?",a:"Naturali, velocissimi, tutti e due.",k:1,cat:'storia'},
+{id:'sesso',q:"Maschio o femmina?",a:"Femmina!",k:0}],
+ints:[{l:"La faccio stare sul fianco sinistro o come preferisce",v:1,f:"Sul fianco sinistro non comprime la vena cava.",cat:'posizione'},
+{l:"Preparo kit parto e telini caldi in ambulanza",v:1,f:"Se il parto arriva in viaggio, si è pronti.",cat:'preparazione'},
+{l:"La guido a respirare durante le contrazioni",v:1,f:"Rende la contrazione più gestibile e riduce l'ansia.",cat:'comfort'},
+{l:"Le dico di spingere per accelerare",v:-1,f:"Spingere senza indicazione è pericoloso."},
+{l:"Le faccio fare una doccia calda per rilassarsi",v:-1,f:"Si perde tempo e la si espone a rischio."}],
+soreu:{g:'giallo',ok:[],why:"Travaglio avanzato senza segni di parto imminente: giallo.",msa:false,msaT:"",
+items:[{t:"Donna 34 anni in travaglio"},{t:"Terzo figlio, 39 settimane",req:['q:sett'],h:"Settimane di gravidanza",k:1,c:1,ask:"Di quante settimane è?"},{t:"Contrazioni ogni 4 minuti, acque rotte da 30 minuti, liquido chiaro",req:['q:contr','q:acque'],h:"Contrazioni e acque",k:1,c:1,ask:"Ogni quanto sono le contrazioni? Acque rotte?"},{t:"Nessuna spinta per ora",req:['q:spinta'],h:"Spinta",k:1},{t:"Parti precedenti molto rapidi",req:['q:parti'],h:"Parti precedenti",k:1},{t:"Parametri regolari",req:['e:pa','e:fc'],h:"Parametri",k:1},{t:"Aspetta una femmina",req:['q:sesso'],h:"Sesso del bambino",k:0}],
+ok1:"Mangiagalli · sala parto preallertata",ko1:"PS generale: poi trasferimento in ostetricia"},
+car:[{l:"Sedia portantina fino all'ambulanza, poi barella sul fianco sinistro",v:1},{l:"Scende a piedi tra una contrazione e l'altra",v:0,f:"Con le acque rotte e parti rapidi meglio la sedia."},{l:"Barella supina a gambe stese",v:-1,f:"Supina a lungo comprime la vena cava: meglio il fianco sinistro."}],
+evt:{t:"A metà strada: «Devo spingere, sta arrivando!». Si vede la testa.",mon:{fc:'118',pa:'125/80',spo2:'98%'},sk:'n',o:[{l:"Avviso la SOREU, l'autista accosta in sicurezza, assisto senza tirare il bambino",v:1},{l:"Le dico di trattenere e chiedo all'autista di accelerare",v:-1,f:"Non si ostacola l'espulsione: ci si ferma e si assiste."},{l:"Le chiudo le gambe per guadagnare tempo",v:-1,f:"Mai ostacolare la nascita."}],after:"Alle 05:44, in Viale Lucania, nasce una bambina che piange subito. Asciugata, al caldo sulla pancia della mamma."},
+hand:[{t:"Terzigravida, 39 settimane, acque chiare",k:1},{t:"Parto in ambulanza alle 05:44, la bambina ha pianto subito",k:1},{t:"Cordone non tagliato, placenta non ancora espulsa",k:1},{t:"Parametri della mamma regolari",k:1},{t:"Aspettavano una femmina",k:0}],
+rien:'2',rienWhy:"Parto fisiologico, mamma e neonata stabili: rientro 2."},
+
+{id:'conv',title:'Convulsione in un bambino',diff:1,ora:'19:10',inv:['K','C04','giallo'],addr:'Via Ripamonti 120, Milano',det:'1° piano, porta aperta',note:'Bambino di 18 mesi, ha avuto una convulsione. Genitori molto agitati.',travel:7,toHosp:8,target:15,
+set:'cameretta',pt:{pose:'lie',x:230,s:.55,sk:'r',c:'#f2c94c',p:'#5b8fc9',h:'#8a5a2b'},by:[{x:290,c:'#b0603a',h:'#2a1d14',long:1,w:'Mamma'},{x:330,c:'#3d5a40',h:'#1d1a17',w:'Papà'}],hz:[],
+road:[['SOREU',"MSB Navigli 12, la crisi è finita, il bambino respira. Genitori nel panico."],['CS',"Con i bambini il nostro primo paziente sono anche i genitori."]],
+arrive:"Il papà vi aspetta sulla porta. In cameretta la mamma è in ginocchio accanto al bambino, in lacrime.",
+voices:[{at:0,w:'Mamma',t:"Ha tremato tutto, gli occhi all'indietro! Adesso non si sveglia bene!"},{at:6,w:'Papà',t:"Ma è normale che dorma così?"}],
+scene:[{l:"Rassicuro i genitori e chiedo a uno di restare vicino a me",v:1,f:"Genitori calmi vi danno informazioni migliori."},{l:"Faccio uscire entrambi i genitori dalla stanza",v:-1,f:"Il bambino ha bisogno di loro, e loro sanno cosa è successo."}],
+p:{n:'Leo',a:'18 mesi',i:"Sul tappeto, sul fianco, sonnolento e caldo. Respira regolare."},
+mat:['zaino','dae','o2','asp'],
+hint:"Bambino post-crisi: com'è adesso, quanto è durata, la febbre. E guarda la pelle: niente macchie?",
+res:{cosc:['V','Sonnolento, si lamenta se chiamato'],vie:['Pervie','Un po\' di saliva'],fr:['30/min','Normale per l\'età',0],spo2:['97%',''],fc:['150 bpm','Ritmico, normale con la febbre a questa età',0],pa:['Non indicata','Non necessaria a questa età per il quadro'],cute:['Calda, arrossata',''],tp:['Negativo','Nessun trauma, nessuna macchia sulla pelle'],temp:['39,4 °C','Febbre'],gli:['96 mg/dl',''],nrs:['Non valutabile','']},
+ess:['cosc','vie','fr','spo2','fc','temp','tp'],
+qs:[{id:'durata',q:"Quanto è durata la crisi? A che ora?",a:"Tre minuti, alle sette meno cinque.",w:'Mamma',k:2,cat:'tempi'},
+{id:'prima',q:"È la prima volta? Ha malattie?",a:"La prima volta. È sempre stato sano.",w:'Mamma',k:2,cat:'storia'},
+{id:'febbre',q:"Da quando ha la febbre?",a:"Da oggi pomeriggio, non gli abbiamo ancora dato niente.",w:'Papà',k:2,cat:'sintomo'},
+{id:'ingest',q:"Può aver ingerito farmaci o prodotti?",a:"No, niente, era con me.",w:'Mamma',k:1,cat:'contesto'},
+{id:'peso',q:"Quanto pesa?",a:"Undici chili.",w:'Papà',k:1,cat:'contesto'},
+{id:'nido',q:"Va al nido?",a:"Sì, da settembre.",w:'Papà',k:0}],
+ints:[{l:"Lo tengo sul fianco e libero lo spazio intorno",v:1,f:"Protegge le vie aeree se ripartisse la crisi.",cat:'posizione'},
+{l:"Lo svesto un po' per farlo rinfrescare",v:1,f:"Togliere strati aiuta a non far salire la febbre.",cat:'temperatura'},
+{l:"Spiego ai genitori cosa facciamo, uno viene con noi",v:1,f:"Un genitore informato tranquillizza anche il bambino.",cat:'comfort'},
+{l:"Gli metto qualcosa in bocca per non fargli mordere la lingua",v:-1,f:"Mai nulla in bocca: rischio di ostruzione e di lesioni."},
+{l:"Lo metto nella vasca con l'acqua fredda",v:-1,f:"Pericoloso: brividi, ipotermia, rischio di annegamento."},
+{l:"Gli do lo sciroppo per la febbre",v:-1,f:"Il soccorritore non somministra farmaci."}],
+soreu:{g:'giallo',ok:[],why:"Prima convulsione febbrile, risolta, in fase post-critica: giallo.",msa:false,msaT:"",
+items:[{t:"Bambino di 18 mesi"},{t:"Peso 11 kg",req:['q:peso'],h:"Peso",k:1},{t:"Crisi generalizzata di 3 minuti, risolta, ora sonnolento",req:['q:durata','e:cosc'],h:"Durata della crisi e coscienza",k:1,c:1,ask:"Quanto è durata la crisi? Com'è ora?"},{t:"Febbre 39,4 da oggi pomeriggio",req:['e:temp'],h:"Temperatura",k:1,c:1,ask:"Ha febbre?"},{t:"Prima crisi, nessuna patologia",req:['q:prima'],h:"Precedenti",k:1},{t:"Nessuna macchia sulla pelle",req:['e:tp'],h:"Pelle",k:1},{t:"Va al nido da settembre",req:['q:nido'],h:"Nido",k:0}],
+ok1:"Buzzi · PS pediatrico",ko1:"PS generale: poi trasferimento al pediatrico"},
+car:[{l:"Sulla barella con il sistema di ritenuta pediatrico, la mamma accanto",v:1},{l:"In braccio alla mamma, seduta sul sedile",v:-1,f:"In frenata un bambino in braccio non è trattenuto da niente."},{l:"Da solo sulla barella grande, con le cinture normali",v:0,f:"Le cinture da adulto non trattengono un bambino di 11 kg."}],
+evt:{t:"In viaggio Leo si irrigidisce e ricomincia a scuotersi.",mon:{fc:'168',pa:'—',spo2:'93%'},sk:'r',o:[{l:"Lo tengo sul fianco, proteggo la testa, guardo l'orologio e avviso la SOREU",v:1},{l:"Lo tengo fermo con forza",v:-1,f:"Non si blocca una crisi: si protegge il bambino."},{l:"Gli apro la bocca con le dita",v:-1,f:"Mai nulla in bocca."}],after:"La crisi dura un minuto e mezzo. All'arrivo il pediatra vi aspetta sulla porta."},
+hand:[{t:"Prima convulsione febbrile, 3 minuti alle 18:55",k:1},{t:"Seconda crisi in viaggio, circa 90 secondi",k:1},{t:"Febbre 39,4, nessuna macchia sulla pelle",k:1},{t:"Peso 11 kg, nessun farmaco dato",k:1},{t:"Va al nido da settembre",k:0}],
+rien:'3',rienWhy:"Crisi ripetuta: il bambino è critico, rientro 3."}];
+
+const CHAL={sca:"Dolore oppressivo irradiato e cute sudata… sei sicuro di quel codice?",ictus:"Cincinnati positiva da meno di un'ora: sei sicuro del codice?",caduta:"Trauma cranico in un'anziana in anticoagulante… confermi quel codice?",acr:"È un arresto cardiaco: confermi davvero quel codice?",asma:"Frasi spezzate e saturazione al 90%: sei sicuro?",ipo:"Un paziente confuso con glicemia a 41… confermi?",moto:"Dinamica maggiore ed emorragia massiva: confermi quel codice?",alcol:"Risponde solo alla voce e ha battuto la testa: confermi?",parto:"Travaglio senza spinta e parametri regolari: sei sicuro di quel codice?",conv:"Bambino post-critico con febbre: confermi quel codice?"};
+const QUIZ={
+sca:[{at:'andata',q:"Codice K · C02 · G: cosa ci aspetta?",o:["Un problema cardiocircolatorio in casa, mediamente critico","Un trauma in strada, grave","Un problema respiratorio a scuola"],why:"K è casa, C02 cardiocircolatoria, G giallo: mediamente critico."},{at:'valuta',q:"Allora, che sospetto ti sei fatto?",o:["Sindrome coronarica acuta","Attacco di panico","Reflusso gastrico"],why:"Dolore oppressivo irradiato, sudorazione e fattori di rischio: lo trattiamo come un infarto finché non si dimostra il contrario."}],
+ictus:[{at:'andata',q:"Nel sospetto ictus, qual è il dato che più di tutti decide il percorso?",o:["L'ora in cui è stata vista bene l'ultima volta","La pressione arteriosa","L'età"],why:"I trattamenti dell'ictus funzionano solo entro poche ore: senza quell'orario il percorso stroke non parte."},{at:'valuta',q:"Perché misuriamo la glicemia in un sospetto ictus?",o:["Un'ipoglicemia può dare gli stessi sintomi","Per dare zucchero a tutti","È solo routine"],why:"Un'ipoglicemia può imitare un ictus: va esclusa sempre."}],
+caduta:[{at:'andata',q:"Anziana caduta in casa: qual è la domanda che può cambiare tutto?",o:["Se prende anticoagulanti","Che lavoro faceva","Se ha nipoti"],why:"Un trauma cranico anche lieve in chi prende anticoagulanti può sanguinare dopo ore."},{at:'valuta',q:"Arto accorciato ed extraruotato: cosa ti fa pensare?",o:["Frattura del collo del femore","Lussazione della spalla","Un crampo"],why:"È il segno classico della frattura di femore nell'anziano."}],
+acr:[{at:'andata',q:"Entriamo e non respira: qual è la prima cosa che fai?",o:["Compressioni toraciche e DAE","Misuro la pressione","Lo metto in posizione laterale"],why:"In arresto contano solo compressioni di qualità e defibrillazione precoce."},{at:'valuta',q:"Nell'adulto, quante compressioni ogni 2 ventilazioni?",o:["30","15","50"],why:"30:2, minimo interrompendo le compressioni."}],
+asma:[{at:'andata',q:"Cosa andrebbe sempre controllato a inizio turno, prima di ogni uscita?",o:["Il livello delle bombole di ossigeno","Il volume della radio","Il navigatore"],why:"Una bombola vuota scoperta durante un soccorso è un errore che si evita al check di inizio turno."},{at:'valuta',q:"La ragazza parla a frasi spezzate. Cosa ti dice?",o:["Che la crisi è grave","Che è solo agitata","Niente di particolare"],why:"Non riuscire a finire una frase è un segno di gravità della dispnea."}],
+ipo:[{at:'andata',q:"Diabetico confuso: qual è il primo esame che vuoi fare?",o:["Glicemia","Cincinnati","Temperatura"],why:"Confusione in un diabetico: si misura subito la glicemia."},{at:'valuta',q:"Quando si può dare zucchero per bocca?",o:["Se è cosciente e deglutisce bene","Sempre, anche se non risponde","Mai, solo in ospedale"],why:"Solo in chi è cosciente e deglutisce: altrimenti rischia di inalarlo."}],
+moto:[{at:'andata',q:"Trauma maggiore: cosa viene prima dell'ABCDE?",o:["La X: le emorragie massive","La glicemia","L'anamnesi"],why:"Un'emorragia massiva uccide in pochi minuti: si ferma prima di tutto."},{at:'valuta',q:"Messo il tourniquet, cosa devi annotare?",o:["L'ora di applicazione","La marca del laccio","Niente"],why:"L'ora di applicazione serve all'ospedale per decidere come e quando toglierlo."}],
+alcol:[{at:'andata',q:"Navigli, sabato notte: prima cosa all'arrivo?",o:["Valutare la sicurezza della scena","Correre dal paziente","Chiedere i documenti"],why:"Folla, vetri e alcol: prima la vostra sicurezza."},{at:'valuta',q:"Perché lo mettiamo in posizione laterale di sicurezza?",o:["Per proteggere le vie aeree se vomita","Per farlo dormire meglio","Per scaldarlo"],why:"Con la coscienza alterata il vomito può finire nei polmoni."}],
+parto:[{at:'andata',q:"Cosa ti dice che il parto è imminente?",o:["Bisogno di spingere e testa visibile","Acque rotte da poco","Contrazioni ogni 10 minuti"],why:"Spinta e testa visibile: il bambino nasce lì, si assiste."},{at:'valuta',q:"Perché la mamma sta meglio sul fianco sinistro?",o:["Per non comprimere la vena cava","Per far girare il bambino","Per comodità dell'equipaggio"],why:"Da supina l'utero comprime la vena cava e può farle calare la pressione."}],
+conv:[{at:'andata',q:"Bambino con convulsione: cosa non si fa mai?",o:["Mettergli qualcosa in bocca","Proteggergli la testa","Guardare l'orologio"],why:"Niente in bocca: rischio di ostruzione e di lesioni."},{at:'valuta',q:"Perché guardi bene la pelle di un bambino con la febbre?",o:["Per cercare macchie che indicano un'infezione grave","Per vedere se è abbronzato","Per controllare i vaccini"],why:"Macchie che non scompaiono alla pressione possono indicare una meningite."}]};
+const CHAT=[["Marco","Chi ha finito il caffè? Era l'ultima cialda."],["Paolo","Bombole controllate a inizio turno? Tutte piene?"],["Luca","Stanotte tre uscite. Speriamo in un turno tranquillo."],["Paolo","Ripassiamo: ABCDE, sempre nello stesso ordine."],["Marco","Ho fatto il pieno, l'ambulanza è pronta."]];
+
+const FL=176;
+const SKIN={n:'#e8b993',p:'#f0dccd',c:'#c3c9d8',r:'#f0a183',d:'#a8724c'};
+function man(o){const sk=SKIN[o.sk||'n'],c=o.uni?'#f2581b':(o.c||'#4a6fa5'),p=o.uni?'#2f343c':(o.p||'#2d3139'),h=o.h||'#3a2c22',s=o.s||1,pose=o.pose||'stand';
+const hd=(x,y)=>(o.long&&!o.helm?`<rect x="${x-12}" y="${y-3}" width="24" height="20" rx="7" fill="${h}"/>`:'')+`<rect x="${x-4}" y="${y+8}" width="8" height="8" fill="${sk}"/><circle cx="${x}" cy="${y}" r="11" fill="${sk}"/>`+
+(o.helm?`<path d="M${x-14} ${y+6}a14 14 0 0 1 28 0v5h-28z" fill="#c62f2f"/><rect x="${x+3}" y="${y-4}" width="12" height="8" rx="3" fill="#1d2127"/>`:`<path d="M${x-11.5} ${y+1}a11.5 11.5 0 0 1 23 0q-11.5-6-23 0z" fill="${h}"/>`)+
+(o.sw?`<path d="M${x+14} ${y-3}q3 5 0 8q-3-3 0-8zM${x-16} ${y+3}q3 5 0 8q-3-3 0-8z" fill="#6fb8ff"/>`:'');
+const st=(y,x0,w)=>o.uni?`<rect x="${x0}" y="${y}" width="${w}" height="4" fill="#e3e6e8"/>`:'';
+const shoe='#1d1f23';let b='',shx=0,shw=26;
+if(pose==='sit'||pose==='tri'){shx=-16;shw=34;
+b=`<rect x="-6" y="-48" width="9" height="46" rx="3" fill="${p}"/><rect x="2" y="-48" width="9" height="46" rx="3" fill="${p}"/><rect x="-7" y="-5" width="14" height="5" rx="2" fill="${shoe}"/><rect x="2" y="-5" width="14" height="5" rx="2" fill="${shoe}"/><rect x="-44" y="-58" width="54" height="14" rx="7" fill="${p}"/>`;
+const up=`<rect x="-50" y="-104" width="30" height="52" rx="9" fill="${c}"/>${st(-76,-50,30)}`+hd(-35,-120);
+const arm=o.hand==='chest'?`<rect x="-42" y="-98" width="9" height="28" rx="4" fill="${c}"/><rect x="-42" y="-86" width="26" height="9" rx="4" fill="${c}"/><circle cx="-17" cy="-82" r="5" fill="${sk}"/>`:`<rect x="-40" y="-98" width="9" height="36" rx="4" fill="${c}"/><rect x="-40" y="-70" width="34" height="9" rx="4" fill="${c}"/><circle cx="-5" cy="-66" r="5" fill="${sk}"/>`;
+b+=pose==='tri'?`<g transform="rotate(24 -35 -54)">${up}<rect x="-31" y="-98" width="9" height="46" rx="4" fill="${c}"/><circle cx="-26.5" cy="-52" r="5" fill="${sk}"/></g>`:up+arm;
+}else if(pose==='kneel'){shx=-18;shw=32;
+b=`<rect x="-46" y="-11" width="46" height="11" rx="5" fill="${p}"/><rect x="-52" y="-10" width="9" height="10" rx="2" fill="${shoe}"/><rect x="-7" y="-50" width="14" height="48" rx="6" fill="${p}"/>${o.uni?'<rect x="-7" y="-30" width="14" height="4" fill="#e3e6e8"/>':''}<g transform="rotate(16 0 -46)"><rect x="-15" y="-96" width="30" height="52" rx="9" fill="${c}"/>${st(-70,-15,30)}<g transform="rotate(-55 10 -88)"><rect x="6" y="-90" width="9" height="44" rx="4" fill="${c}"/><circle cx="10.5" cy="-46" r="5" fill="${sk}"/></g>${hd(0,-112)}</g>`;
+}else{
+b=`<rect x="-11" y="-52" width="9" height="50" rx="3" fill="${p}"/><rect x="2" y="-52" width="9" height="50" rx="3" fill="${p}"/>${st(-24,-11,22)}<rect x="-13" y="-5" width="12" height="5" rx="2" fill="${shoe}"/><rect x="1" y="-5" width="12" height="5" rx="2" fill="${shoe}"/><rect x="-15" y="-96" width="30" height="48" rx="9" fill="${c}"/>${st(-70,-15,30)}<rect x="-23" y="-92" width="9" height="42" rx="4" fill="${c}"/><rect x="14" y="-92" width="9" height="42" rx="4" fill="${c}"/><circle cx="-18.5" cy="-49" r="5" fill="${sk}"/><circle cx="18.5" cy="-49" r="5" fill="${sk}"/>`+hd(0,-112);}
+const y=o.y||FL;
+const bw=x=>o.br?`<g class="br" style="animation-duration:${o.br}s">${x}</g>`:x;
+if(pose==='lie')return `<g transform="translate(${o.x} ${y}) scale(${o.flip?-s:s} ${s})"><ellipse cx="-58" cy="0" rx="74" ry="6" fill="#000" opacity=".22"/>${bw(`<g transform="translate(0 -22) rotate(-90)">${b}</g>`)}</g>`;
+return `<g transform="translate(${o.x} ${y}) scale(${o.flip?-s:s} ${s})"><ellipse cx="${shx}" cy="0" rx="${shw}" ry="5" fill="#000" opacity=".2"/>${bw(b)}</g>`}
+function silh(x,s,c,y){return `<g transform="translate(${x} ${y||FL}) scale(${s})" fill="${c}"><rect x="-11" y="-52" width="22" height="52" rx="4"/><rect x="-15" y="-96" width="30" height="48" rx="9"/><circle cx="0" cy="-110" r="11"/></g>`}
+const PROP={
+dog:()=>`<g transform="translate(70 ${FL})"><ellipse cx="0" cy="0" rx="26" ry="4" fill="#000" opacity=".2"/><ellipse cx="0" cy="-26" rx="24" ry="12" fill="#8a5a33"/><rect x="-18" y="-24" width="7" height="24" rx="3" fill="#7a4e2b"/><rect x="10" y="-24" width="7" height="24" rx="3" fill="#7a4e2b"/><circle cx="24" cy="-40" r="11" fill="#8a5a33"/><ellipse cx="33" cy="-37" rx="7" ry="5" fill="#6e4528"/><path d="M18 -48l-6 -8 8 2z" fill="#6e4528"/><path d="M-24 -30q-12 -10 -8 -20" stroke="#8a5a33" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="27" cy="-43" r="1.8" fill="#111"/></g>`,
+pot:()=>`<path d="M262 106q4-9 8 0zM276 106q4-9 8 0z" fill="#3a7bff"/><g class="smk" fill="none" stroke="#9aa0a6" stroke-width="4" stroke-linecap="round" opacity=".7"><path d="M262 84q-6-10 0-20t0-20"/><path d="M276 82q6-10 0-20t0-22"/></g>`,
+rug:()=>`<path d="M120 194q16-16 32 0t32 0t32 0t32 0v10h-128z" fill="#7d3f5b"/>`,
+crowd:(c)=>c.set==='aula'?[0,1,2].map(i=>silh(36+i*16,.7,'#3c4048',172)).join(''):[0,1,2,3].map(i=>silh(28+i*26,.95,'#0a0d15',FL)).join(''),
+glass:()=>`<g fill="#7fb58f" opacity=".85"><rect x="150" y="190" width="6" height="16" rx="2" transform="rotate(70 153 198)"/><path d="M176 202l8-6 3 8z"/><path d="M190 196l6 2-4 5z"/><rect x="200" y="200" width="5" height="13" rx="2" transform="rotate(-60 202 206)"/></g>`,
+traffic:()=>`<g transform="translate(0 150)"><rect x="-10" y="10" width="70" height="26" rx="8" fill="#c4c9cf"/><rect x="6" y="0" width="36" height="16" rx="5" fill="#9fb8c9"/><circle cx="10" cy="38" r="7" fill="#1b1d21"/><circle cx="48" cy="38" r="7" fill="#1b1d21"/><g stroke="#d7dde3" stroke-width="3" stroke-linecap="round"><line x1="70" y1="16" x2="96" y2="16"/><line x1="72" y1="28" x2="108" y2="28"/></g></g>`,
+cones:()=>[20,50,80].map(x=>`<path d="M${x} 176l8-24 8 24z" fill="#ff6a13"/><rect x="${x+3}" y="163" width="10" height="3" fill="#fff"/>`).join(''),
+car:()=>`<g transform="translate(256 118)"><rect x="0" y="16" width="104" height="30" rx="10" fill="#3d6aa0"/><path d="M18 18l14-18h40l16 18z" fill="#3d6aa0"/><path d="M26 16l10-12h14v12zM54 16v-12h16l12 12z" fill="#a9c6d8"/><circle cx="24" cy="48" r="10" fill="#1b1d21"/><circle cx="84" cy="48" r="10" fill="#1b1d21"/><path d="M0 26l8 4-6 6z" fill="#e6e1d7"/></g>`,
+moto:()=>`<g transform="translate(286 212) rotate(-8)"><circle cx="0" cy="0" r="12" fill="none" stroke="#1b1d21" stroke-width="6"/><circle cx="52" cy="-4" r="12" fill="none" stroke="#1b1d21" stroke-width="6"/><path d="M0 0l20-16h22l10 12" stroke="#2f3238" stroke-width="5" fill="none"/><path d="M14 -20h30l-6 -10h-16z" fill="#c62f2f"/></g>`};
+function setting(k,night){const W=c=>`<rect width="360" height="${FL}" fill="${c}"/>`,F=c=>`<rect y="${FL}" width="360" height="44" fill="${c}"/><rect y="${FL-3}" width="360" height="3" fill="#0000002a"/>`;
+const win=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${night?'#1c2742':'#bfe0f2'}" stroke="#f4f1ea" stroke-width="4"/><line x1="${x+w/2}" y1="${y}" x2="${x+w/2}" y2="${y+h}" stroke="#f4f1ea" stroke-width="3"/>`+(night?`<circle cx="${x+w*.78}" cy="${y+h*.3}" r="5" fill="#f3efd6"/>`:'');
+let bg='',fg='';
+switch(k){
+case 'soggiorno':bg=W('#dccbb3')+F('#9c7350')+win(238,34,86,70)+`<rect x="40" y="38" width="54" height="38" fill="#93a985" stroke="#6b5a45" stroke-width="4"/><ellipse cx="150" cy="198" rx="124" ry="14" fill="#a8493a" opacity=".7"/><rect x="40" y="100" width="180" height="44" rx="12" fill="#55697b"/><rect x="34" y="128" width="192" height="30" rx="9" fill="#687f93"/><rect x="24" y="114" width="24" height="54" rx="9" fill="#55697b"/><rect x="212" y="114" width="24" height="54" rx="9" fill="#55697b"/><line x1="336" y1="70" x2="336" y2="${FL}" stroke="#3b3f46" stroke-width="3"/><path d="M320 70h32l-6-22h-20z" fill="#efe3c6"/>`;break;
+case 'cucina':{let t='';for(let y=96;y<FL;y+=14)t+=`<line x1="196" y1="${y}" x2="360" y2="${y}"/>`;for(let x=196;x<360;x+=14)t+=`<line x1="${x}" y1="70" x2="${x}" y2="118"/>`;
+bg=W('#eef1ef')+F('#c9b79f')+`<g stroke="#d5dbda">${t}</g>`+win(36,30,92,62)+`<rect x="196" y="24" width="164" height="46" fill="#7b9a8c"/><rect x="196" y="118" width="164" height="58" fill="#8fae9f"/><rect x="192" y="112" width="168" height="8" fill="#4d5359"/><rect x="246" y="107" width="58" height="5" fill="#222"/><rect x="256" y="90" width="34" height="18" rx="3" fill="#8b9097"/><rect x="249" y="93" width="9" height="4" fill="#555"/><circle cx="266" cy="140" r="4" fill="#4d5359"/><circle cx="282" cy="140" r="4" fill="#4d5359"/><rect x="40" y="76" width="8" height="100" fill="#6e4529"/><rect x="40" y="124" width="52" height="7" fill="#8a5a3b"/><rect x="86" y="131" width="6" height="45" fill="#6e4529"/>`;
+fg=`<rect x="112" y="116" width="76" height="9" rx="2" fill="#8a5a3b"/><rect x="118" y="125" width="6" height="51" fill="#6e4529"/><rect x="176" y="125" width="6" height="51" fill="#6e4529"/><rect x="128" y="104" width="22" height="12" rx="3" fill="#e9e3d6"/>`;break}
+case 'corridoio':bg=W('#e7e0d2')+F('#b48b61')+`<g stroke="#9c7650">${[60,120,180,240,300].map(x=>`<line x1="${x}" y1="${FL}" x2="${x-20}" y2="220"/>`).join('')}</g><rect x="20" y="52" width="64" height="124" fill="#cfe2ea"/><rect x="20" y="52" width="64" height="124" fill="none" stroke="#f4f1ea" stroke-width="6"/><g stroke="#b7cfd9">${[80,100,120,140,160].map(y=>`<line x1="23" y1="${y}" x2="81" y2="${y}"/>`).join('')}</g><rect x="284" y="52" width="60" height="124" fill="#b98d5f" stroke="#f4f1ea" stroke-width="6"/><circle cx="294" cy="118" r="4" fill="#e1c27a"/><rect x="150" y="54" width="70" height="46" fill="#c9b07a" stroke="#6b5a45" stroke-width="4"/>`;break;
+case 'palestra':bg=W('#cfd8de')+F('#363a41')+`<rect x="16" y="26" width="196" height="112" fill="#a9c3d3"/><path d="M40 30l40 104M70 30l40 104" stroke="#d6e6ef" stroke-width="6" opacity=".6"/><rect x="238" y="54" width="34" height="42" rx="4" fill="#1f9d55"/><text x="255" y="80" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="13" fill="#fff">DAE</text><rect x="290" y="40" width="8" height="136" fill="#555b63"/><rect x="342" y="40" width="8" height="136" fill="#555b63"/>${[70,104,138].map(y=>`<rect x="290" y="${y}" width="60" height="5" fill="#6b727b"/><rect x="298" y="${y-12}" width="18" height="10" rx="3" fill="#1d2025"/><rect x="322" y="${y-12}" width="18" height="10" rx="3" fill="#1d2025"/>`).join('')}<rect x="40" y="182" width="230" height="12" rx="3" fill="#2f5e8c"/>`;break;
+case 'ufficio':bg=W('#dfe5ea')+F('#8d949c')+`<rect x="150" y="24" width="120" height="70" fill="#bcd4e4"/><g stroke="#f2f4f6" stroke-width="3">${[34,44,54,64,74,84].map(y=>`<line x1="150" y1="${y}" x2="270" y2="${y}"/>`).join('')}</g><rect x="52" y="122" width="56" height="8" rx="3" fill="#2f3440"/><rect x="46" y="74" width="11" height="54" rx="4" fill="#2f3440"/><rect x="77" y="130" width="5" height="36" fill="#555"/><path d="M58 172h44" stroke="#555" stroke-width="5" stroke-linecap="round"/><rect x="320" y="120" width="26" height="56" rx="4" fill="#5a7a5e"/><circle cx="333" cy="108" r="18" fill="#6c9a6f"/>`;
+fg=`<rect x="160" y="116" width="150" height="8" fill="#c6a982"/><rect x="168" y="124" width="6" height="52" fill="#8f7454"/><rect x="296" y="124" width="6" height="52" fill="#8f7454"/><rect x="200" y="78" width="54" height="34" rx="3" fill="#20252c"/><rect x="223" y="112" width="8" height="5" fill="#20252c"/><rect x="204" y="82" width="46" height="26" fill="#3d5f86"/>`;break;
+case 'aula':bg=W('#ece4c9')+F('#b9a27f')+`<rect x="18" y="56" width="60" height="120" fill="#4a4f58"/><rect x="18" y="56" width="60" height="120" fill="none" stroke="#f4f1ea" stroke-width="5"/><rect x="104" y="26" width="200" height="78" fill="#2e4a3d" stroke="#8a6a46" stroke-width="5"/><path d="M120 50h60M120 64h90M120 78h40" stroke="#dfe9e2" stroke-width="2"/><rect x="142" y="124" width="56" height="7" fill="#8a5a3b"/><rect x="146" y="131" width="5" height="45" fill="#6e4529"/><rect x="190" y="131" width="5" height="45" fill="#6e4529"/><rect x="134" y="72" width="8" height="104" fill="#6e4529"/>`;
+fg=`<rect x="222" y="118" width="70" height="8" fill="#c6a982"/><rect x="228" y="126" width="5" height="50" fill="#8f7454"/><rect x="282" y="126" width="5" height="50" fill="#8f7454"/>`;break;
+case 'strada':bg=`<rect width="360" height="150" fill="#c9dbe6"/><rect x="0" y="40" width="70" height="110" fill="#b7a998"/><rect x="80" y="60" width="90" height="90" fill="#9fa7ae"/><rect x="180" y="30" width="80" height="120" fill="#c2b29b"/><rect x="270" y="56" width="90" height="94" fill="#a9b2ba"/><g fill="#7f97a8">${[0,1,2,3].map(i=>`<rect x="${12+i*14}" y="60" width="8" height="12"/><rect x="${196+i*16}" y="50" width="9" height="12"/>`).join('')}</g><rect y="140" width="360" height="12" fill="#b8b4ac"/><rect y="152" width="360" height="68" fill="#3d4148"/><line x1="0" y1="184" x2="360" y2="184" stroke="#e8e6df" stroke-width="3" stroke-dasharray="22 18" opacity=".7"/>`;break;
+case 'navigli':bg=`<rect width="360" height="${FL}" fill="#121a2c"/><rect x="0" y="40" width="90" height="96" fill="#1c2233"/><rect x="96" y="60" width="80" height="76" fill="#22293b"/><rect x="186" y="34" width="96" height="102" fill="#1a2030"/><rect x="290" y="56" width="70" height="80" fill="#22293b"/><g fill="#f1c56b" opacity=".85">${[[14,60],[44,80],[110,76],[140,96],[204,54],[236,74],[250,98],[306,74]].map(([x,y])=>`<rect x="${x}" y="${y}" width="10" height="12"/>`).join('')}</g><rect y="136" width="360" height="34" fill="#183049"/><g stroke="#f1c56b" opacity=".35" stroke-width="2">${[30,120,214,310].map(x=>`<line x1="${x}" y1="146" x2="${x+16}" y2="146"/><line x1="${x+6}" y1="156" x2="${x+20}" y2="156"/>`).join('')}</g><rect y="132" width="360" height="4" fill="#6b6f78"/><rect y="${FL}" width="360" height="44" fill="#4b4e56"/><rect y="170" width="360" height="6" fill="#5c6068"/><line x1="342" y1="40" x2="342" y2="${FL}" stroke="#2c3038" stroke-width="4"/><circle cx="342" cy="40" r="26" fill="#ffd98a" opacity=".18"/><circle cx="342" cy="40" r="7" fill="#ffe7b0"/>`;break;
+case 'camera':bg=W('#d9d3e6')+F('#a98563')+win(250,30,76,60)+`<rect x="16" y="78" width="14" height="98" rx="4" fill="#7c5b44"/><rect x="24" y="124" width="196" height="20" rx="6" fill="#f3f1ec"/><rect x="24" y="130" width="150" height="26" rx="6" fill="#7f97c8"/><rect x="24" y="156" width="196" height="8" fill="#7c5b44"/><rect x="30" y="112" width="44" height="16" rx="6" fill="#fff"/>`;break;
+case 'cameretta':bg=W('#f1dfcb')+F('#c49a6c')+`<g fill="#f2c94c">${[[60,40],[100,62],[150,36],[200,58],[260,42]].map(([x,y])=>`<path d="M${x} ${y-7}l2 5 6 1-4 4 1 6-5-3-5 3 1-6-4-4 6-1z"/>`).join('')}</g><rect x="20" y="112" width="110" height="18" rx="6" fill="#fff"/><rect x="20" y="104" width="8" height="72" fill="#a57a52"/><rect x="122" y="104" width="8" height="72" fill="#a57a52"/><rect x="20" y="128" width="110" height="10" fill="#9cc2e8"/><ellipse cx="200" cy="196" rx="100" ry="13" fill="#9fd0b6" opacity=".8"/><rect x="300" y="150" width="18" height="18" fill="#e0533f"/><rect x="318" y="156" width="14" height="14" fill="#3c8de0"/><rect x="306" y="136" width="14" height="14" fill="#f2c94c"/>`;break;
+case 'interno':bg=W('#eef2f3')+F('#5f666e')+`<rect width="360" height="36" fill="#cfd6da"/><g stroke="#b5bec3">${[60,120,180,240,300].map(x=>`<line x1="${x}" y1="0" x2="${x}" y2="36"/>`).join('')}</g><rect x="16" y="46" width="104" height="70" rx="6" fill="#14171c"/><rect x="226" y="44" width="70" height="60" rx="4" fill="#dfe5e8"/><rect x="332" y="44" width="18" height="96" rx="8" fill="#f4f6f6" stroke="#b5bec3"/><rect x="332" y="44" width="18" height="16" rx="8" fill="#ffffff" stroke="#b5bec3"/><rect x="40" y="148" width="250" height="14" rx="5" fill="#2f3440"/><rect x="60" y="162" width="8" height="14" fill="#555"/><rect x="262" y="162" width="8" height="14" fill="#555"/><rect x="300" y="128" width="60" height="10" rx="3" fill="#2f3440"/>`;break;
+case 'ps':bg=W('#e9eef2')+F('#c5ccd3')+`<rect x="86" y="18" width="188" height="28" rx="4" fill="#c8102e"/><text x="180" y="38" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="17" fill="#fff">PRONTO SOCCORSO</text><rect x="110" y="58" width="140" height="118" fill="#9ec2d6" opacity=".7"/><line x1="180" y1="58" x2="180" y2="176" stroke="#e9eef2" stroke-width="4"/>`;break}
+return{bg,fg}}
+function monitor(m){return `<g font-family="Barlow Condensed,sans-serif" font-weight="700"><text x="24" y="66" font-size="11" fill="#7fe08a">FC</text><text x="24" y="84" font-size="18" fill="#7fe08a">${m.fc}</text><text x="70" y="66" font-size="11" fill="#7fd3ff">SpO₂</text><text x="70" y="84" font-size="18" fill="#7fd3ff">${m.spo2}</text><text x="24" y="100" font-size="11" fill="#fff">PA</text><text x="44" y="108" font-size="16" fill="#fff">${m.pa}</text><path class="ecg" d="M24 92h10l3-6 3 12 3-6h12l3-8 3 14 3-6h10" stroke="#7fe08a" fill="none" stroke-width="1.5" opacity=".7"/></g>`}
+const KIT={zaino:x=>`<rect x="${x}" y="${FL-22}" width="26" height="22" rx="5" fill="#c62f2f"/><rect x="${x+4}" y="${FL-27}" width="18" height="6" rx="3" fill="none" stroke="#8e1f1f" stroke-width="3"/>`,dae:x=>`<rect x="${x}" y="${FL-18}" width="24" height="18" rx="3" fill="#1f9d55"/><path d="M${x+12} ${FL-15}l-4 7h5l-3 6 7-9h-5l3-4z" fill="#fff"/>`,o2:x=>`<rect x="${x}" y="${FL-34}" width="10" height="34" rx="5" fill="#f4f6f6" stroke="#9aa3a8"/>`};
+function scenePic(M,mode){const c=M.c,pt=Object.assign({},c.pt);
+if(mode==='interno'){const s=setting('interno');const ch=c.evt.sk||pt.sk;
+return svgWrap(s.bg+monitor(c.evt.mon)+man(Object.assign({},pt,{pose:'lie',x:pt.s?220:280,y:150,sk:ch,s:pt.s||1,helm:0,sw:0,br:breath()}))+man({pose:'sit',x:300,y:176,uni:1,flip:1,sk:'n',h:'#3a2c22'}))}
+if(mode==='ps'){const s=setting('ps');return svgWrap(s.bg+man({x:270,uni:0,c:'#e8f1f8',p:'#5b8fc9',sk:'n',h:'#2a211b',long:1})+man({x:200,uni:1,flip:1,sk:'n'})+man({x:120,uni:1,sk:'d',h:'#1b1612'}))}
+const s=setting(c.set,c.night);let g=s.bg;
+(c.props||[]).forEach(p=>g+=PROP[p](c));
+(c.hz||[]).filter(h=>!M.rm.has(h)).forEach(h=>g+=PROP[h](c));
+M.add.forEach(a=>g+=PROP[a](c));
+const ov=M.ov||{};if(ov.cute&&/Cianotica|Grigia/.test(ov.cute[0]))pt.sk='c';
+pt.br=breath();g+=man(pt);
+(c.by||[]).forEach(b=>g+=man(Object.assign({sk:'n',flip:b.x>pt.x?1:0},b)));
+if(mode==='crew'){const sc=pt.s||1;let cx,fl;
+if(pt.pose==='lie'){const head=pt.x-112*sc;cx=head-34;fl=0;if(cx<26){cx=pt.x+30;fl=1}}else{cx=pt.x+46;fl=1}
+const ky=pt.pose==='lie'&&pt.y?pt.y:FL;
+g+=`<g transform="translate(0 ${ky-FL})">${man({pose:'kneel',x:cx,uni:1,flip:fl,sk:'n',h:'#3a2c22'})}</g>`;
+let kx=fl?cx+34:cx-64;['zaino','dae','o2'].filter(k=>M.mat.has(k)).forEach((k,i)=>{g+=KIT[k](Math.max(4,Math.min(330,kx+i*(fl?28:-28))))})}
+g+=s.fg;return svgWrap(g)}
+function svgWrap(g){return `<svg viewBox="0 0 360 220" class="pic" role="img" aria-label="Scena dell'intervento">${g}</svg>`}
+function amb(){let ch='';for(let x=14,i=0;x<300;x+=14,i++)ch+=`<rect x="${x}" y="92" width="14" height="7" fill="${i%2?'#ffd23f':'#ff5a14'}"/><rect x="${x}" y="99" width="14" height="7" fill="${i%2?'#ff5a14':'#ffd23f'}"/>`;
+return `<ellipse cx="160" cy="146" rx="150" ry="7" fill="#000" opacity=".35"/><rect x="14" y="26" width="204" height="110" rx="10" fill="#fbfbf8"/><rect x="14" y="26" width="204" height="10" rx="5" fill="#e9e7e1"/><path d="M218 54h44q10 0 16 9l22 30q6 7 6 15v20q0 8-8 8h-80z" fill="#fbfbf8"/><path d="M228 62h34q5 0 8 4l17 25h-59z" fill="#86b8d2"/>${ch}<rect x="296" y="108" width="10" height="8" rx="2" fill="#ffd23f"/><rect x="168" y="44" width="38" height="28" rx="4" fill="#86b8d2"/><line x1="160" y1="40" x2="160" y2="132" stroke="#d6d3cc" stroke-width="2"/><text x="30" y="76" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="24" fill="#1a1c20">SOCCORSO</text><rect x="34" y="16" width="56" height="10" rx="3" class="lb"/><rect x="232" y="45" width="30" height="9" rx="3" class="lb lb2"/><circle cx="74" cy="136" r="19" fill="#202329"/><circle cx="74" cy="136" r="8" fill="#c9ccd1"/><circle cx="256" cy="136" r="19" fill="#202329"/><circle cx="256" cy="136" r="8" fill="#c9ccd1"/>`}
+function heroSvg(){let sh='';for(let y=30;y<150;y+=12)sh+=`<line x1="30" y1="${y}" x2="330" y2="${y}" stroke="#262b33" stroke-width="2"/>`;
+return `<svg viewBox="0 0 360 230" role="img" aria-label="Ambulanza in sede"><defs><radialGradient id="gl" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ffd9a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffd9a8" stop-opacity="0"/></radialGradient></defs><rect width="360" height="230" fill="#14171c"/><rect x="24" y="22" width="312" height="190" rx="6" fill="#1b1f26"/>${sh}<rect x="0" y="196" width="360" height="34" fill="#22262d"/><rect x="150" y="10" width="60" height="6" rx="3" fill="#ffe7c4"/><path d="M150 16h60l90 190H60z" fill="url(#gl)"/><g transform="translate(22 50)">${amb()}</g></svg>`}
+function road(moving,night){return `<svg class="road" viewBox="0 0 400 150" aria-hidden="true"><rect width="400" height="150" fill="${night?'#10141d':'#1b1f25'}"/><rect x="30" y="30" width="40" height="50" fill="#232830"/><rect x="90" y="16" width="56" height="64" fill="#20252c"/><rect x="250" y="24" width="48" height="56" fill="#232830"/><rect x="320" y="10" width="60" height="70" fill="#20252c"/><g fill="#f1c56b" opacity="${night?.8:.3}"><rect x="100" y="28" width="8" height="10"/><rect x="124" y="46" width="8" height="10"/><rect x="262" y="36" width="8" height="10"/><rect x="336" y="24" width="8" height="10"/></g><rect y="80" width="400" height="56" fill="#2a2f37"/><line x1="0" y1="108" x2="400" y2="108" stroke="#e9e7e1" stroke-width="3" stroke-dasharray="20 20" class="${moving?'ln':''}"/><g transform="translate(${moving?0:110} 38) scale(.42)"><g class="${moving?'drv':''}">${amb()}</g></g></svg>`}
+
+const app=document.getElementById('app'),toastEl=document.getElementById('toast');
+const RANKS=[
+{id:'allievo',n:'Allievo',xp:0,mult:1,md:2,role:'Allievo',d:"Sei affiancato: Paolo, la capo servizio, ti guida passo per passo e ti ferma se sbagli."},
+{id:'terzo',n:'Terzo',xp:300,mult:1.2,md:3,role:'Terzo',d:"Valuti tu il paziente. Paolo ti dice solo dove guardare, e puoi chiederle aiuto tre volte."},
+{id:'cs',n:'Capo servizio',xp:900,mult:1.5,md:3,role:'CS',d:"Guidi l'equipaggio e parli tu con la SOREU. Se manca qualcosa, è la centrale a chiedertelo."},
+{id:'autista',n:'Autista',xp:1800,mult:1.8,md:3,role:'Autista',d:"Responsabile del mezzo e della guida, oltre al soccorso. Nessun aiuto."}];
+const CREW={Autista:'Marco',CS:'Paolo',Terzo:'Luca'};
+const ST=['Partito','Sul posto','Partenza','In ospedale','Libero'];
+const STL=['Partito dalla sede','Arrivato sul posto','Partenza dal posto','Arrivato in ospedale','Libero operativo'];
+const STX=["Siamo in partenza: la SOREU vede che il mezzo si è mosso e da quando.","Siamo sul posto: da qui la centrale conta il tempo di permanenza sulla scena.","Il paziente è a bordo e lasciamo la scena: la centrale sa che stiamo andando in ospedale.","Siamo in PS: la centrale sa che il paziente è stato consegnato.","Mezzo ripristinato e disponibile: la SOREU può mandarci subito su un'altra missione."];
+const CN={verde:'Verde',giallo:'Giallo',rosso:'Rosso'};
+const RIEN={'1':['verde','1 · Non critico'],'2':['giallo','2 · Mediamente critico'],'3':['rosso','3 · Critico']};
+const LUO={K:'Casa',S:'Strada',Y:'Impianto sportivo',L:'Luogo di lavoro',Q:'Scuola',P:'Esercizio pubblico'};
+const PAT={C01:'Traumatica',C02:'Cardiocircolatoria',C03:'Respiratoria',C04:'Neurologica',C07:'Intossicazione',C08:'Metabolica',C14:'Ostetrico-ginecologica'};
+const MAT=[{id:'zaino',l:'Zaino di soccorso'},{id:'dae',l:'DAE'},{id:'o2',l:'Ossigeno portatile'},{id:'asp',l:'Aspiratore'},{id:'sedia',l:'Sedia portantina'},{id:'cucchiaio',l:'Barella a cucchiaio'},{id:'materassino',l:'Materassino a depressione'},{id:'collare',l:'Collare cervicale'}];
+const EX=[{id:'emo',g:'X',l:'Emorragie massive'},{id:'cosc',g:'0',l:'Coscienza (AVPU)'},{id:'vie',g:'A',l:'Pervietà vie aeree'},
+{id:'fr',g:'B',l:'Frequenza respiratoria'},{id:'spo2',g:'B',l:'Saturimetro'},
+{id:'fc',g:'C',l:'Polso'},{id:'pa',g:'C',l:'Pressione arteriosa'},{id:'cute',g:'C',l:'Cute: colore e sudorazione'},{id:'ricap',g:'C',l:'Refill capillare'},
+{id:'cinc',g:'D',l:'Scala di Cincinnati'},{id:'pup',g:'D',l:'Pupille'},{id:'gli',g:'D',l:'Glicemia',m:1},
+{id:'tp',g:'E',l:'Esame testa-piedi',m:1},{id:'temp',g:'E',l:'Temperatura'},{id:'nrs',g:'E',l:'Dolore (NRS)'}];
+const DEF={emo:['Nessuna',''],cosc:['A','Vigile e orientato'],vie:['Pervie',''],fr:['16/min','Regolare'],spo2:['97%','In aria ambiente'],fc:['80 bpm','Ritmico'],pa:['130/80',''],cute:['Rosea, asciutta',''],ricap:['2 s',''],cinc:['Negativa',''],pup:['Isocoriche','Reagenti'],gli:['104 mg/dl',''],tp:['Negativo','Nessun segno di trauma'],temp:['36,5 °C',''],nrs:['0/10','']};
+const GN={X:'X · Emorragie',0:'Primo impatto',A:'A · Vie aeree',B:'B · Respiro',C:'C · Circolo',D:'D · Neurologico',E:'E · Esposizione'};
+const CATN={tempi:"quando è iniziato tutto",sintomo:"com'è il disturbo",storia:"malattie e precedenti",farmaci:"i farmaci che prende",dinamica:"com'è successo",contesto:"chi è e cosa è successo prima"};
+const PK=[['cosc','AVPU'],['fr','FR'],['spo2','SpO₂'],['fc','FC'],['pa','PA'],['gli','Glic.'],['temp','T°'],['nrs','NRS']];
+const SAFE=[{l:"Indosso guanti e DPI",v:1,f:"I DPI si indossano prima di toccare il paziente."},{l:"Valuto la scena prima di avvicinarmi",v:1,f:"Ogni scena va guardata prima di entrarci, anche quella che sembra tranquilla."}];
+const DA={caldo:[{l:"In emergenza con sirene e lampeggianti, incroci in sicurezza",v:1},{l:"Solo lampeggianti, senza sirena",v:0,f:"Con codice giallo o rosso si viaggia in emergenza con dispositivi acustici e luminosi."},{l:"In emergenza, passo col rosso senza rallentare",v:-1,f:"L'emergenza non toglie la prudenza: agli incroci si rallenta e si verifica che tutti si siano fermati."}],
+verde:[{l:"Senza dispositivi, rispettando il codice della strada",v:1},{l:"Sirene e lampeggianti per fare prima",v:-1,f:"Un codice verde non giustifica la marcia in emergenza."},{l:"Solo lampeggianti nel traffico",v:0,f:"Con codice verde si viaggia senza dispositivi."}]};
+const DR=[{l:"Guida fluida, senza frenate e curve brusche",v:1},{l:"Il più veloce possibile: il paziente è grave",v:-1,f:"Accelerazioni e frenate brusche peggiorano il paziente e impediscono di assisterlo."},{l:"Strade secondarie piene di dossi per evitare il traffico",v:0,f:"I dossi scuotono il paziente: meglio un percorso scorrevole."}];
+const RIP=[{l:"Sanifico barella e superfici di contatto",v:1},{l:"Ripristino il materiale e controllo le bombole",v:1},{l:"Completo la scheda paziente con orari e parametri",v:1},{l:"Lascio il materiale usato, lo sistema il turno dopo",v:-1}];
+const HINT={dispatch:"Leggi bene la missione: codice, indirizzo, motivo. Poi invia lo stato «Partito» dal tablet, prima di muoverci.",
+dispatch0:"Benvenuto in turno! Una regola prima di tutto: ogni volta che la situazione cambia, mandi uno stato dal tablet. Partito, sul posto, partenza dal posto, in ospedale, libero. La SOREU non ci vede: sa dove siamo solo da lì. Ora premi «Partito» qui sopra.",
+andata:"Zaino, DAE e ossigeno vengono sempre. Poi pensa al caso: come lo portiamo giù?",
+scena:"Prima noi: DPI e uno sguardo alla scena. Se c'è un pericolo, lo togliamo. Con calma, ma senza perdere tempo.",
+soreu:"Comunica solo quello che hai rilevato e che serve a decidere: chi è, cosa ha, da quando, come sta.",
+carico:"Scegli il presidio giusto. Poi «Partenza» dal tablet.",
+trasporto:"In viaggio si rivaluta sempre. Se cambia qualcosa, la SOREU deve saperlo.",
+ospedale:"Consegna corta e completa all'infermiere di triage.",
+chiusura:"Ripristiniamo il mezzo qui in PS, poi «Libero»: da quel momento la SOREU può mandarci ovunque, anche mentre rientriamo."};
+
+let S=load(),M=null,ac=null,rq=false,tt,tk,CLOUD=false,DBR=null;const UI={v:''};
+function fix(s){s.hist=s.hist||[];s.played=s.played||[];s.opt=s.opt||{time:'reale'};s.n=s.n||0;s.ts=s.ts||0;return s}
+function blank(){return fix({xp:0,n:0,hist:[],played:[]})}
+function load(){try{const s=JSON.parse(localStorage.getItem('inturno2'));if(s&&typeof s.xp==='number')return fix(s)}catch(e){}return blank()}
+function save(){S.ts=Date.now();try{localStorage.setItem('inturno2',JSON.stringify(S))}catch(e){}push()}
+function push(){if(!DBR)return;try{DBR.set({s:JSON.stringify(S),ts:S.ts}).catch(()=>{})}catch(e){}}
+(async()=>{try{if(!window.claude||!claude.use)return;const u=await claude.use('user'),db=await claude.use('db');if(!u||!db)return;const id=await u.id();if(!id)return;
+DBR=db.collection('data/users/'+id).doc('progress');const snap=await DBR.get();const d=snap&&typeof snap.data==='function'?snap.data():snap;
+if(d&&d.s){const r=JSON.parse(d.s);if(r&&typeof r.xp==='number'&&(r.ts||0)>(S.ts||0)){S=fix(r);try{localStorage.setItem('inturno2',JSON.stringify(S))}catch(e){}}else if((S.ts||0)>(r.ts||0))push()}else push();
+CLOUD=true;if(!M)render()}catch(e){}})();
+function rankOf(x){let r=RANKS[0];for(const k of RANKS)if(x>=k.xp)r=k;return r}
+function toast(t,ms){toastEl.textContent=t;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),ms||4200)}
+function tone(seq){try{if(!ac)return;const t=ac.currentTime;seq.forEach(([d,f,l,v])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(v||.08,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+l);o.connect(g).connect(ac.destination);o.start(t+d);o.stop(t+d+l+.02)})}catch(e){}}
+const alarm=()=>tone([[0,880,.2,.1],[.28,1320,.2,.1],[.56,880,.2,.1],[1.1,880,.2,.1],[1.38,1320,.2,.1]]);
+const bip=()=>tone([[0,1560,.08,.05]]);
+const alarmSoft=()=>tone([[0,990,.15,.06],[.25,990,.15,.06]]);
+function fmt(t){const p=M.c.ora.split(':').map(Number);const x=((p[0]*60+p[1]+Math.floor(t))%1440+1440)%1440;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')}
+const tog=(s,v)=>s.has(v)?s.delete(v):s.add(v);
+const opt=(a,v,l,on,r,dot)=>`<button class="opt ${on?'on':''} ${r?'r':''}" data-a="${a}" data-v="${v}"><span class="box"></span><span>${l}${dot?'<i class="mk"></i>':''}</span></button>`;
+const foot=h=>`<div class="foot"><div class="fi">${h}</div></div>`;
+const isA=()=>M.r.id==='allievo',isT=()=>M.r.id==='terzo',senior=()=>M.r.id==='cs'||M.r.id==='autista';
+const el=()=>M.sceneStart==null?0:M.t-M.sceneStart;
+const R=id=>(M.ov[id]||M.c.res[id]||DEF[id]);
+function abn(id){const r=R(id),v=String(r[0]);if(r[2]!=null)return !!r[2];if(/Non indicata|Non valutabile/.test(v))return false;const n=parseFloat(v.replace(',','.'));
+switch(id){case 'fr':return isNaN(n)||n>20||n<12;case 'spo2':return isNaN(n)||n<94;case 'fc':return isNaN(n)||n>100||n<60;case 'pa':return isNaN(n)||n>=160||n<100;case 'gli':return n<70||n>180;case 'temp':return n<36||n>=38;case 'nrs':return n>=7;
+case 'cosc':return v[0]!=='A'||/confuso/.test(v);case 'vie':return !/^Pervie/.test(v);case 'cute':return !/^Rosea/.test(v);case 'ricap':return !/^2/.test(v);case 'cinc':return /Positiva|Dubbia/.test(v);case 'pup':return v!=='Isocoriche';case 'tp':return !/^Negativo/.test(v);case 'emo':return v!=='Nessuna'}return false}
+function breath(){if(!M)return 3;if(M.c.rule==='acr'&&!M.it.has(0))return 0;const n=parseFloat(R('fr')[0]);return isNaN(n)?5:Math.max(1.1,Math.min(6,60/n))}
+function reqMet(x){return(x.req||[]).every(r=>r[0]==='q'?M.q.has(r.slice(2)):r[0]==='i'?M.it.has(+r.slice(2)):M.ex.has(r.slice(2)))}
+function who(k){if(k==='SOREU')return'SOREU';if(k===M.r.role)return null;return CREW[k]+(k==='CS'?' · capo servizio':k==='Autista'?' · autista':' · terzo')}
+
+function mhead(){const c=M.c,n=M.st.length,on=M.sceneStart!=null&&n<3;let tim='';
+if(on){const e=Math.floor(el()),r=e/c.target;tim=`<span class="tim ${r>1?'over':r>.75?'warn':''}">Scena ${e}′ / ${c.target}′</span>`}
+return `<div class="mbar"><div><div class="clk">${fmt(M.t)}</div><div class="small">MSB Navigli 12 · ${M.r.n}</div></div><div class="mr">${tim}<span class="code k-${c.inv[2]}">${c.inv.join(' ').replace(/giallo|rosso|verde/,x=>x[0].toUpperCase())}</span></div></div>
+${on&&S.opt.time!=='relax'?`<div class="secb"><i class="secs" style="width:${((M.rs||0)%30)/30*100}%"></i></div>`:''}<div class="stati"><span class="tl0">Tablet</span>${ST.map((s,i)=>`<button class="st ${i<n?'ok':''} " data-a="st" data-v="${i}" ${i!==n?'disabled':''}><span>${s}</span>${M.st[i]!=null?`<small>${fmt(M.st[i])}</small>`:''}</button>`).join('')}</div>`+tpill()}
+function stBan(i){if(M.st.length>i)return'';
+if(isA())return `<div class="stban"><div><b>Tablet · stato da inviare</b><span>Invia «${STL[i]}». ${STX[i]}</span></div><button class="sb" data-a="st" data-v="${i}">Invia</button></div>`;
+if(isT())return `<div class="stban lite"><b>Tablet</b><span>Hai aggiornato lo stato?</span></div>`;return''}
+function gate(i){if(M.st.length>i)return false;if(isA()){toast(`Paolo: «Prima invia lo stato ${STL[i]} dal tablet.»`);const b=document.querySelector('.stban');if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}return true}need(i);return false}
+function need(i){if(M.st[i]==null){M.st[i]=M.t;M.miss.push(i);toast(`SOREU: «MSB Navigli 12, non ricevo lo stato ${STL[i].toLowerCase()}, confermate?»`)}}
+function cs(t){return `<div class="cs"><div class="csav">P</div><p><b>Paolo · capo servizio</b>${t}</p></div>`}
+function hint(k,txt){const t=txt||HINT[k];if(!t)return'';if(isA()||M.hs[k])return cs(t);
+if(isT())return M.help>0?`<button class="askb" data-a="help" data-v="${k}">Chiedi a Paolo · ${M.help} aiuti rimasti</button>`:'';return''}
+function ptCard(){const p=M.c.p;return `<div class="pt"><div class="av">${p.n.split(' ').map(w=>w[0]).join('').slice(0,2)}</div><div><b>${p.n}</b> · ${typeof p.a==='number'?p.a+' anni':p.a}<br><span>${p.i}</span></div></div>`}
+function picBox(mode){const v=mode==='interno'||mode==='ps'?null:M.voice;return `<div class="picw">${scenePic(M,mode)}${v?`<div class="voice"><b>${v.w}</b><span>«${v.t}»</span></div>`:''}</div>`}
+
+function nextStep(){const c=M.c;const e=EX.find(x=>c.ess.includes(x.id)&&!M.ex.has(x.id));
+if(e)return `Prossimo passo: <em>${e.l.toLowerCase()}</em> (${GN[e.g]}).`;
+const q=c.qs.find(x=>x.k===2&&!M.q.has(x.id));if(q)return `Valutazione fatta. Ora chiedi ${CATN[q.cat]||'quello che manca'}: vai su «Domande».`;
+const i=c.ints.findIndex((o,j)=>o.v>0&&!M.it.has(j));if(i>=0)return `Adesso pensa a cosa fare per il paziente: ${c.ints[i].cat||'il trattamento'}. Vai su «Interventi».`;
+return `Abbiamo tutto. Contatta la SOREU.`}
+function missing(){const c=M.c;return{e:c.ess.filter(x=>!M.ex.has(x)),q:c.qs.filter(x=>x.k===2&&!M.q.has(x.id)),i:c.ints.filter((o,j)=>o.v>0&&!M.it.has(j))}}
+
+function checkFx(){(M.c.fx||[]).forEach((f,k)=>{if(M.fxd.has(k))return;
+const go=f.when==='int'?M.it.has(f.i):(el()>=f.after&&!M.it.has(f.unless));
+if(go){M.fxd.add(k);Object.assign(M.ov,f.set||{});if(f.v)M.voice=f.v;if(f.note)M.fxN.push(f.note);if(f.when==='time'&&isA())toast('Paolo: «Il paziente sta cambiando. Rivaluta, con calma.»')}})}
+function checkVoices(){(M.c.voices||[]).forEach((v,k)=>{if(!M.vs.has(k)&&el()>=v.at){M.vs.add(k);M.voice=v}})}
+function tick(dt){M.t+=dt;if(M.phase==='valuta'||M.phase==='scena'){checkFx();checkVoices()}}
+
+
+function bottom(){requestAnimationFrame(()=>scrollTo(0,document.body.scrollHeight))}
+function say(arr,cb){const C=M.call;C.typing=true;render();bottom();let i=0;const nx=()=>setTimeout(()=>{if(!M||M.phase!=='soreu')return;C.log.push({w:'S',t:arr[i]});i++;if(i<arr.length){render();bottom();nx()}else{C.typing=false;if(cb)cb();if(!C.typing){render();bottom()}}},i===0?900:1100);nx()}
+function nextAsk(){const C=M.call,its=M.c.soreu.items;const i=its.findIndex((x,j)=>x.c&&!M.so.inf.has(j)&&!C.skip.has(j));
+if(i>=0){C.pend=i;say([its[i].ask],()=>C.step='ask')}else say(['Ti serve un mezzo avanzato sul posto?'],()=>C.step='msa')}
+function enterCall(){if(M.call){go('soreu');return}M.call={log:[{w:'sys',t:`Chiamata alla SOREU · ${fmt(M.t)}`}],step:null,typing:false,skip:new Set(),retry:new Set(),chal:0};go('soreu');say(['SOREU Metropolitana, dimmi pure MSB Navigli 12.'],()=>M.call.step='open')}
+function quizWho(){return M.r.id==='cs'?['L','Luca · terzo','Luca ti chiede']:['P','Paolo · capo servizio','Paolo ti chiede']}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function quizFor(at,cb){const q=((isAu()?M.aq:QUIZ[M.c.id])||[]).find(x=>x.at===at);if(!q||M.qz[at]){if(cb)cb();return}M.qz[at]={ok:null};M.quiz=Object.assign({},q,{ord:shuffle([0,1,2]),ans:null,cb});render()}
+function sheet(){const Q=M.quiz,w=quizWho();if(!Q)return'';const ok=Q.ans===0;
+return `<div class="veil"></div><div class="sheet" role="dialog"><div class="cs"><div class="csav">${w[0]}</div><p><b>${w[2]}</b>${Q.q}</p></div><div class="list">${Q.ord.map(i=>`<button class="opt r ${Q.ans===i?'on':''} ${Q.ans!=null&&i===0?'right':''}" data-a="qa" data-v="${i}" ${Q.ans!=null?'disabled':''}><span class="box"></span><span>${Q.o[i]}</span></button>`).join('')}</div>${Q.ans!=null?`<div class="verd ${ok?'g':''}"><b>${ok?'Esatto.':'Non proprio.'}</b> ${Q.why}</div><div class="fi" style="margin-top:12px"><button class="btn" data-a="qc">Continua</button></div>`:''}</div>`}
+function act(){M.acts=(M.acts||0)+1;if(M.acts===4)setTimeout(()=>{if(M&&M.phase==='valuta'&&!M.quiz)quizFor('valuta')},700)}
+const TB={mat:25,scena:30,val:100,dom:60,int:45,report:45,car:25,hand:30};
+const TN={mat:'Scelta del materiale',scena:'Sicurezza della scena',val:'Valutazione ABCDE',dom:'Anamnesi',int:'Interventi',report:'Report alla SOREU',car:'Carico del paziente',hand:'Consegna al triage'};
+const TF={allievo:1.5,terzo:1.25,cs:1,autista:1};
+function tkey(){if(!M||S.opt.time!=='tempo'||M.quiz)return null;const p=M.phase;
+if(p==='andata'&&M.sub===0)return'mat';if(p==='scena')return'scena';if(p==='valuta'&&!(M.call&&M.call.step==='away'))return M.tab;if(p==='soreu'&&M.call&&M.call.step==='open'&&!M.call.typing)return'report';if(p==='carico'&&M.car==null)return'car';if(p==='ospedale'&&M.sub===0)return'hand';return null}
+function tleft(k){if(M.tl[k]==null)M.tl[k]=Math.round(TB[k]*(TF[M.r.id]||1));return M.tl[k]}
+function tpill(){const k=tkey();if(!k||tleft(k)<=0)return'';const l=M.tl[k],mx=Math.round(TB[k]*(TF[M.r.id]||1));return `<div class="tmr ${l<=10?'low':''}"><span>${TN[k]}</span><b id="tmrv">${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}</b><div class="tmb"><i id="tmrb" style="width:${l/mx*100}%"></i></div></div>`}
+function expire(k){M.over.push(k);const who=senior()?'':'Paolo: ';
+const msg={mat:"si parte con quello che hai preso.",scena:"avviciniamoci al paziente.",val:"passiamo all'anamnesi.",dom:"pensiamo a cosa fare per il paziente.",int:"chiamiamo la SOREU.",report:"invio quello che hai selezionato.",car:"scelgo io come caricarlo.",hand:"consegno io."}[k];
+toast(`${who}«Tempo! ${msg[0].toUpperCase()+msg.slice(1)}»`,3000);
+if(k==='mat'){if(M.r.id==='autista'&&M.dA==null)M.dA=1;A.partiA()}
+else if(k==='scena')A.avvicina();else if(k==='val'){M.tab='dom';render()}else if(k==='dom'){M.tab='int';render()}else if(k==='int')enterCall();
+else if(k==='report'){if(!M.so.inf.size){const i=M.c.soreu.items.findIndex(x=>reqMet(x));if(i>=0)M.so.inf.add(i)}A.report(true)}
+else if(k==='car'){A.car(String(M.c.car.findIndex(o=>o.v>0)))}else if(k==='hand')A.consegna()}
+setInterval(()=>{if(!M)return;const k=tkey();
+if(k&&tleft(k)>0){M.tl[k]--;const v=document.getElementById('tmrv'),b=document.getElementById('tmrb');if(M.tl[k]<=0)expire(k);else if(v){const l=M.tl[k],mx=Math.round(TB[k]*(TF[M.r.id]||1));v.textContent=`${Math.floor(l/60)}:${String(l%60).padStart(2,'0')}`;b.style.width=l/mx*100+'%';if(l===10){v.parentNode.classList.add('low');bip()}}}
+if(S.opt.time==='relax'||M.quiz||!(M.phase==='scena'||M.phase==='valuta'))return;M.rs=(M.rs||0)+1;const s=document.querySelector('.secs');
+if(M.rs%30===0){const vo=M.voice;tick(1);const y=scrollY;render();scrollTo(0,y);if(M.voice!==vo&&M.voice)bip()}else if(s)s.style.width=(M.rs%30)/30*100+'%'},1000);
+
+const V={};
+V.sede=()=>{const r=M.r.id;const cr={allievo:"Marco alla guida, Paolo capo servizio, Luca terzo. Tu sei l'allievo.",terzo:"Marco alla guida, Paolo capo servizio. Tu sei il terzo.",cs:"Marco alla guida, Luca terzo. Il capo servizio sei tu.",autista:"Paolo capo servizio, Luca terzo. Tu sei alla guida."}[r];
+return `<div class="hero">${heroSvg()}</div><div class="wrap"><h1 class="t1">In sede</h1><p>${cr}</p><p class="mute">Check del mezzo fatto a inizio turno. Caffè in mano, tablet sul tavolo, radio accesa.</p>${M.chat.map(([w,t])=>`<div class="msg"><div class="mav p">${w[0]}</div><div class="bub"><b>${w}</b>${t}</div></div>`).join('')}<div class="wait"><span class="dot"></span>In attesa di una missione…</div></div>`};
+V.dispatch=()=>{const c=M.c,i=c.inv;return mhead()+`<div class="wrap">${stBan(0)}<div class="tablet ring"><div class="tbh"><span>Nuova missione · NUE 112 → SOREU Metropolitana</span><span>${fmt(0)}</span></div>
+<div class="tbc k-${i[2]}"><span>${i[0]} · ${i[1]} · ${CN[i[2]]}</span><small>${LUO[i[0]]} · ${PAT[i[1]]}</small></div>
+<dl class="dl"><dt>Luogo</dt><dd>${c.addr}</dd><dt>Indicazioni</dt><dd>${c.det}</dd><dt>Note</dt><dd>${c.note}</dd></dl></div>${hint(S.n===0&&isA()?'dispatch0':'dispatch',S.n===0&&isA()?HINT.dispatch0:null)}</div>`+foot(`<button class="btn" data-a="toAndata">Si parte</button>`)};
+V.andata=()=>{const c=M.c;
+if(M.sub===0)return mhead()+`<div class="wrap"><h2>Cosa porti sul posto?</h2><p class="mute">Scegli dal vano sanitario. Quello che non prendi resta in ambulanza.</p><div class="grid2">${MAT.map(m=>opt('mat',m.id,m.l,M.mat.has(m.id))).join('')}</div>
+${M.r.id==='autista'?`<h2>Come guidi?</h2><div class="list">${dA().map((o,i)=>opt('dA',i,o.l,M.dA===i,1)).join('')}</div>`:''}${hint('andata')}</div>`+foot(`<button class="btn" data-a="partiA">Partiamo</button>`);
+if(M.sub===1)return mhead()+`<div class="wrap">${road(true,c.night)}<h2>In viaggio</h2><p class="mute">${c.addr} · circa ${c.travel} minuti</p><div class="radio" id="tick">${M.radio||'<div class="rh">Radio</div><p>…</p>'}</div></div>`;
+return mhead()+`<div class="wrap">${road(false,c.night)}<h2>Arrivati</h2><p>${c.arrive}</p>${stBan(1)}</div>`+foot(`<button class="btn" data-a="scendi">Scendiamo con il materiale</button>`)};
+V.scena=()=>{const o=[...SAFE,...M.c.scene];return mhead()+`<div class="wrap">${picBox('scene')}<h2>Prima di avvicinarti</h2><p class="mute">Tocca le azioni: la scena cambia quando togli un pericolo.</p><div class="list">${o.map((x,i)=>opt('sic',i,x.l,M.sic.has(i))).join('')}</div>${hint('scena')}</div>`+foot(`<button class="btn" data-a="avvicina">Mi avvicino al paziente</button>`)};
+V.valuta=()=>{const c=M.c,mk=isA()||M.hs.valuta;
+const pr=`<div class="params">${PK.map(([id,l])=>`<div class="${M.ex.has(id)?'on':''} ${M.ex.has(id)&&abn(id)?'bad':''}"><span>${l}</span><b>${M.ex.has(id)?R(id)[0]:'—'}</b></div>`).join('')}</div>`;
+const tabs=`<div class="tabs">${[['val','Valutazione'],['dom','Domande'],['int','Interventi']].map(([k,l])=>`<button class="${M.tab===k?'on':''}" data-a="tab" data-v="${k}">${l}</button>`).join('')}</div>`;
+let body='';
+if(M.tab==='val')body=[...new Set(EX.map(e=>e.g))].map(g=>`<h4>${GN[g]}</h4><div class="exg">${EX.filter(e=>e.g===g).map(e=>{const d=M.ex.has(e.id),r=R(e.id);return `<button class="ex ${d?'done':''}" data-a="ex" data-v="${e.id}"><span class="el">${e.l}${mk&&c.ess.includes(e.id)&&!d?'<i class="mk"></i>':''}</span>${d?`<span class="ev ${abn(e.id)?'bad':''}">${r[0]}</span>${r[1]?`<span class="ed">${r[1]}</span>`:''}<span class="rv">Tocca per rivalutare</span>`:`<span class="et">${e.m||1} min</span>`}</button>`}).join('')}</div>`).join('');
+if(M.tab==='dom')body=`<h4>Anamnesi: cosa chiedi?</h4><div class="list">${c.qs.map(q=>{const d=M.q.has(q.id);return `<div class="qa ${d?'done':''}"><button data-a="q" data-v="${q.id}" ${d?'disabled':''}>${q.q}${mk&&q.k===2&&!d?'<i class="mk"></i>':''}</button>${d?`<p><b>${q.w||c.p.n.split(' ')[0]}</b> «${q.a}»</p>`:''}</div>`}).join('')}</div>`;
+if(M.tab==='int')body=`<h4>Cosa fai per il paziente?</h4><div class="list">${c.ints.map((o,i)=>opt('it',i,o.l+(M.it.has(i)&&isA()&&o.f?`<small>${o.f}</small>`:''),M.it.has(i))).join('')}</div>`;
+const guide=isA()?cs(nextStep()):M.hs.valuta?cs(c.hint):hint('valuta',c.hint);
+const aw=M.call&&M.call.step==='away'?`<div class="stban"><div><b>SOREU in attesa</b><span>Ti ha chiesto: ${c.soreu.items[M.call.pend].h.toLowerCase()}. Verifica e richiama.</span></div><button class="sb" data-a="recall">Richiama</button></div>`:'';
+return mhead()+`<div class="wrap">${picBox('crew')}${aw}${ptCard()}${pr}${guide}${tabs}${body}</div>`+foot(`<button class="btn" data-a="toSoreu">${M.call&&M.call.step==='away'?'Richiama la SOREU':'Contatta la SOREU'}</button>`)};
+V.pre=()=>{const m=missing(),c=M.c;let L=[];
+if(isA()){if(m.e.length)L.push(`Non abbiamo ancora: <em>${m.e.slice(0,3).map(x=>EX.find(e=>e.id===x).l.toLowerCase()).join(', ')}</em>${m.e.length>3?` e altri ${m.e.length-3} controlli`:''}.`);
+if(m.q.length)L.push(`Non sappiamo ancora ${[...new Set(m.q.map(q=>CATN[q.cat]))].join(', ')}. Prova a chiedere: «${m.q[0].q}»`);
+if(m.i.length)L.push(`Per il paziente manca ancora qualcosa: ${m.i.map(o=>o.cat).join(', ')}.`)}
+else{const gs=[...new Set(m.e.map(x=>GN[EX.find(e=>e.id===x).g]))];if(gs.length)L.push(`Nella valutazione ricontrolla: ${gs.join(', ')}.`);
+if(m.q.length)L.push(`Nell'anamnesi ti manca qualcosa su ${[...new Set(m.q.map(q=>CATN[q.cat]))].join(' e ')}.`);if(m.i.length)L.push(`E c'è ancora qualcosa da fare per il paziente.`)}
+return mhead()+`<div class="wrap">${picBox('crew')}<h2>Prima di chiamare</h2>${cs((isA()?'Aspetta un attimo. ':'Sei sicuro di avere tutto? ')+L.join(' '))}</div>`+foot(`<button class="btn gh" data-a="back">Torno dal paziente</button><button class="btn" data-a="toSoreu2">Chiamo lo stesso</button>`)};
+V.soreu=()=>{const C=M.call,s=M.c.soreu,its=s.items,sp=quizWho();
+const log=C.log.map(m=>m.w==='sys'?`<div class="csys">${m.t}</div>`:m.w==='U'?`<div class="msg me"><div class="bub">${m.t}</div></div>`:`<div class="msg"><div class="mav ${m.w==='P'?'p':''}">${m.w==='P'?'P':'S'}</div><div class="bub ${m.w==='P'?'pb':''}">${m.w==='P'?'<b>Paolo, sottovoce</b>':''}${m.t}</div></div>`).join('')+(C.typing?`<div class="msg"><div class="mav">S</div><div class="bub typ"><i></i><i></i><i></i></div></div>`:'');
+let o='',f='';const rep=(a,v,t)=>`<button class="rep" data-a="${a}" data-v="${v}">${t}</button>`;
+if(!C.typing){
+if(C.step==='open'){o=`<div class="small">Tocca quello che vuoi dire. Puoi dire solo quello che hai rilevato.</div><div class="chipsw">${its.map((x,i)=>reqMet(x)?`<button class="chip2 ${M.so.inf.has(i)?'on':''}" data-a="inf" data-v="${i}">${x.t}${isA()&&x.k?'<i class="mk"></i>':''}</button>`:'').join('')}</div>`;f=`<button class="btn" data-a="report">Invia il report</button>`}
+if(C.step==='grav')o=['verde','giallo','rosso'].map(k=>rep('gr',k,`<span class="dotc k-${k}"></span>Codice ${CN[k].toLowerCase()}`)).join('');
+if(C.step==='chal')o=rep('chal','ok','«Confermo.»')+['verde','giallo','rosso'].filter(k=>k!==M.so.g).map(k=>rep('chal',k,`«Correggo: codice ${CN[k].toLowerCase()}.»`)).join('');
+if(C.step==='ask'){const x=its[C.pend];o=(reqMet(x)?rep('ask','a',`«${x.t}»`):'')+rep('ask','n','«Non lo so.»')}
+if(C.step==='msa')o=rep('ms','1','«Sì, chiedo un mezzo avanzato.»')+rep('ms','0','«No, non serve.»');
+if(C.step==='away')f=`<button class="btn" data-a="back">Torno dal paziente a verificare</button>`;
+if(C.step==='end')f=`<button class="btn" data-a="toCarico">Chiudi la chiamata e prepariamo il carico</button>`}
+return mhead()+`<div class="callh"><div class="cav">S</div><div><b>SOREU Metropolitana</b><span>Infermiere di centrale · ${C.step==='end'?'chiamata conclusa':C.step==='away'?'in attesa':'in linea'}</span></div></div><div class="wrap chat">${log}${o?`<div class="reps">${o}</div>`:''}</div>`+(f?foot(f):'')};
+V.carico=()=>mhead()+`<div class="wrap">${picBox('crew')}<h2>Come lo portiamo in ambulanza?</h2><p class="mute">${M.c.det}</p><div class="list">${M.c.car.map((o,i)=>opt('car',i,o.l,M.car===i,1)).join('')}</div>${M.car!=null?stBan(2):''}${hint('carico')}</div>`+foot(`<button class="btn" data-a="toTrasp">Paziente a bordo, si parte</button>`);
+V.trasporto=()=>{const c=M.c,dest=M.dest?c.soreu.ok1:c.soreu.ko1;
+if(M.sub===0)return mhead()+`<div class="wrap">${road(false,c.night)}<h2>Verso l'ospedale</h2><p>${dest}</p>${M.r.id==='autista'?`<h2>Come guidi?</h2><div class="list">${DR.map((o,i)=>opt('dR',i,o.l,M.dR===i,1)).join('')}</div>`:''}${hint('trasporto')}</div>`+foot(`<button class="btn" data-a="parti">Si parte</button>`);
+if(M.sub===1)return mhead()+`<div class="wrap">${road(true,c.night)}<h2>In viaggio</h2><p class="mute">${dest}</p><div class="radio"><div class="rh">Vano sanitario</div><p>Il paziente è monitorato. Tieni d'occhio parametri e coscienza.</p></div></div>`;
+if(M.sub===2)return mhead()+`<div class="wrap">${picBox('interno')}<div class="radio alert"><div class="rh">Rivalutazione in viaggio</div><p>${c.evt.t}</p></div><div class="cdb"><i></i></div><h4>Cosa fai? Hai qualche secondo per decidere.</h4><div class="list">${c.evt.o.map((o,i)=>`<button class="opt r" data-a="evt" data-v="${i}"><span class="box"></span><span>${o.l}</span></button>`).join('')}</div></div>`;
+if(M.sub===3){const o=c.evt.o[M.evt];return mhead()+`<div class="wrap">${road(true,c.night)}<div class="radio"><div class="rh">${M.evtLate?'Hai esitato':o.v>0?'Bene così':'Paolo interviene'}</div><p>${M.evtLate?'Paolo prende in mano la situazione. '+c.evt.after:o.v>0?c.evt.after:o.f+' Paolo corregge e avvisa la centrale.'}</p></div></div>`}
+return mhead()+`<div class="wrap">${picBox('ps')}<h2>Arrivati in pronto soccorso</h2><p>${dest}</p>${stBan(3)}</div>`+foot(`<button class="btn" data-a="scarica">Scarichiamo il paziente</button>`)};
+V.ospedale=()=>{if(M.sub===1)return mhead()+`<div class="wrap">${picBox('ps')}<div class="radio"><div class="rh">Infermiere di triage</div><p>«${M.hand.size>=3?'Chiaro, grazie. Lo prendiamo noi.':'Mi dite qualcosa di più? Orari, terapie…'} Lasciatemi la scheda.»</p></div></div>`+foot(`<button class="btn" data-a="toChius">Torniamo all'ambulanza</button>`);
+return mhead()+`<div class="wrap">${picBox('ps')}<h2>Consegna al triage</h2><p class="mute">Cosa dici all'infermiere? Corto e completo.</p><div class="list">${M.c.hand.map((x,i)=>opt('hand',i,x.t,M.hand.has(i))).join('')}</div>${hint('ospedale')}</div>`+foot(`<button class="btn" data-a="consegna">Consegna il paziente</button>`)};
+V.chiusura=()=>mhead()+`<div class="wrap">${picBox('ps')}<h2>Fine servizio in pronto soccorso</h2><p class="mute">Il paziente è consegnato. Prima di ripartire rimetti in ordine il mezzo.</p>
+<h4>Ripristino del mezzo</h4><div class="list">${RIP.map((o,i)=>opt('rip',i,o.l,M.rip.has(i))).join('')}</div>${stBan(4)}${hint('chiusura')}</div>`+foot(`<button class="btn" data-a="chiudi">Chiudi la missione</button>`);
+V.debrief=()=>{const X=M.res,c=M.c,g=c.soreu.g,w=X.pct>=85?'Ottimo intervento':X.pct>=65?'Buon intervento':X.pct>=45?'Da rivedere':'Intervento insufficiente';
+return `<div class="mbar"><div><div class="clk">Debriefing</div><div class="small">${c.title} · ${c.addr}</div></div><span class="code k-${g}">Gravità ${CN[g].toLowerCase()}</span></div><div class="wrap">
+<div class="score"><div class="sc" style="--p:${X.pct}"><b>${X.pct}</b></div><div><h2 style="margin:0">${w}</h2><p class="mute">${M.free?`Turno libero da ${M.r.n.toLowerCase()}: non conta per la carriera`:`+${X.xp} XP come ${M.r.n.toLowerCase()}`} · ${X.sceneT} min sulla scena</p></div></div>
+${X.up?`<div class="up">Promozione! Da oggi sei ${X.up}.</div>`:''}
+<h4>Orari di stato</h4><div class="tl">${ST.map((s,i)=>`<div class="${M.miss.includes(i)||M.early.includes(i)?'ms':''}"><b>${fmt(M.st[i])}</b>${s}</div>`).join('')}</div>
+<h4>Punteggio per fase</h4><div class="rows">${X.cats.map(k=>`<div class="row"><span>${k.n}</span><div class="bar"><i style="width:${k.v/k.max*100}%"></i></div><b>${k.v}/${k.max}</b></div>`).join('')}</div>
+<h4>Cosa è andato bene e cosa no</h4><ul class="notes">${X.notes.sort((a,b)=>a[0]-b[0]).map(n=>`<li class="${n[0]?'g':''}"><i></i><span>${n[1]}</span></li>`).join('')}</ul></div>`+foot(`<button class="btn gh" data-a="home">Esci</button><button class="btn" data-a="rientro">Rientro in sede</button>`)};
+V.rientro=()=>{const c=M.c;
+if(M.sub===0)return `<div class="mbar"><div><div class="clk">${fmt(M.t)}</div><div class="small">MSB Navigli 12 · libero operativo</div></div></div><div class="wrap">${road(true,c.night)}<h2>Rientro in sede</h2><p class="mute">Radio accesa, il mezzo è ripristinato. Si torna a casa… forse.</p></div>`;
+if(M.sub===1){const n=M.nextC;return `<div class="mbar"><div><div class="clk">${fmt(M.t)}</div><div class="small">MSB Navigli 12 · libero operativo</div></div><span class="code k-${n.inv[2]}">${n.inv[0]} ${n.inv[1]} ${n.inv[2][0].toUpperCase()}</span></div><div class="wrap">${road(false,c.night)}<div class="radio alert"><div class="rh">SOREU Metropolitana</div><p>«MSB Navigli 12, siete liberi? Ho una missione vicino a voi: ${n.addr}. ${n.note}»</p></div></div>`+foot(`<button class="btn" data-a="chain">«Ricevuto, la prendiamo»</button>`)}
+return `<div class="hero">${heroSvg()}</div><div class="wrap"><h1 class="t1">Di nuovo in sede</h1><p class="mute">Nessuna chiamata durante il rientro. Ambulanza in garage, caffè.</p></div>`+foot(`<button class="btn gh" data-a="home">Esci</button><button class="btn" data-a="again">Continua il turno</button>`)};
+function dA(){return M.c.inv[2]==='verde'?DA.verde:DA.caldo}
+const TIMES=[['relax','Rilassato','Il tempo avanza solo quando fai qualcosa.'],['reale','Tempo reale','Sulla scena l\'orologio corre anche se stai fermo.'],['tempo','A tempo','In più ogni fase ha un tempo limite: sicurezza, valutazione, anamnesi, interventi, report.']];
+function home(){const r=rankOf(S.xp),i=RANKS.indexOf(r),nx=RANKS[i+1],pr=nx?(S.xp-r.xp)/(nx.xp-r.xp)*100:100,ch=S.hist.filter(h=>!h.f),avg=ch.length?Math.round(ch.reduce((a,h)=>a+h.p,0)/ch.length):'–';
+const avail=CASES.filter(c=>c.diff<=r.md).length,tm=S.opt.time;
+if(UI.v==='roles'){app.innerHTML=`<div class="mbar"><div><div class="clk">Turno libero</div><div class="small">Scegli il ruolo: non conta per la carriera</div></div></div><div class="wrap"><p class="mute">Dalla più guidata alla più complessa. Tutti i 10 casi sono disponibili.</p><div class="list">${RANKS.map((k,j)=>`<button class="role" data-a="free" data-v="${j}"><b>${k.n}</b><span>${k.d}</span></button>`).join('')}</div></div>`+foot(`<button class="btn gh" data-a="ui" data-v="">Indietro</button>`);return}
+app.innerHTML=`<div class="hero">${heroSvg()}<div class="ht"><h1>In turno</h1><p>Un turno da soccorritore volontario a Milano, dalla chiamata della SOREU alla chiusura del caso.</p></div></div>
+<div class="wrap"><section class="card rank"><div class="rk"><div><div class="small">Carriera · il tuo grado</div><div class="big">${r.n}</div></div><div class="xp">${S.xp} XP</div></div>
+<div class="bar"><i style="width:${pr}%"></i></div><div class="small">${nx?`Mancano ${nx.xp-S.xp} XP per diventare ${nx.n.toLowerCase()}`:'Hai raggiunto il grado massimo'}</div><p>${r.d}</p></section>
+<ol class="ladder">${RANKS.map((k,j)=>`<li class="${j<i?'done':j===i?'cur':''}"><b>${k.n}</b><span>${k.xp} XP</span></li>`).join('')}</ol>
+<div class="modes"><button class="mode on" data-a="start"><b>Carriera</b><span>Continua da ${r.n.toLowerCase()} · ${avail}/${CASES.length} casi</span></button><button class="mode" data-a="ui" data-v="roles"><b>Turno libero</b><span>Prova un ruolo a scelta</span></button></div>
+<h4>Gestione del tempo</h4><div class="seg">${TIMES.map(([k,l])=>`<button class="${tm===k?'on':''}" data-a="time" data-v="${k}">${l}</button>`).join('')}</div><p class="small">${TIMES.find(x=>x[0]===tm)[2]}</p>
+<div class="stats"><div><b>${S.n}</b><span>missioni</span></div><div><b>${avg}</b><span>media</span></div><div><b>${S.fn||0}</b><span>turni liberi</span></div></div>
+${S.hist.length?`<h4>Ultimi interventi</h4><ul class="hist">${S.hist.slice(0,5).map(h=>`<li><span>${h.c}${h.f?' <small>· libero</small>':''}</span><b>${h.p}/100</b></li>`).join('')}</ul>`:''}
+<h4>Salvataggio</h4><div class="card save"><p><span class="sdot ${CLOUD?'on':''}"></span>${CLOUD?'Progressi salvati sul tuo account: li ritrovi aprendo il gioco da qualunque dispositivo.':'Progressi salvati su questo dispositivo. Per sicurezza copia il codice di salvataggio.'}</p>
+<div class="fi"><button class="btn gh sm" data-a="exp">Copia codice</button><button class="btn gh sm" data-a="ui" data-v="${UI.v==='imp'?'':'imp'}">Carica codice</button></div>
+${UI.code?`<textarea readonly class="code2">${UI.code}</textarea>`:''}${UI.v==='imp'?`<div class="imp"><input id="impc" type="text" autocomplete="off" placeholder="Incolla qui il codice"><button class="btn sm" data-a="imp">Carica</button></div>`:''}</div>
+<p class="small">Simulazione didattica ispirata al sistema AREU Lombardia. Protocolli, codici e ospedali sono semplificati: in servizio vale sempre la formazione ufficiale.</p>
+<button class="link" data-a="reset">${rq?'Tocca di nuovo per azzerare la carriera':'Azzera carriera'}</button></div>`+foot(`<button class="btn" data-a="start">Inizia il turno in carriera</button>`)}
+function render(){if(!M){home();return}app.innerHTML=V[M.phase]()+(M.quiz?sheet():'')}
+function go(p){M.phase=p;M.sub=0;render();scrollTo(0,0)}
+function sub(n){M.sub=n;render();scrollTo(0,0)}
+function later(ph,f,ms){setTimeout(()=>{if(M&&M.phase===ph)f()},ms)}
+function pickCase(r,free){let pool=CASES.filter(c=>c.diff<=(free?3:r.md)&&c.id!==S.last&&(!M||c.id!==M.c.id));const fresh=pool.filter(c=>!(S.played||[]).includes(c.id));if(fresh.length)pool=fresh;return pool[Math.floor(Math.random()*pool.length)]}
+function startShift(o){o=o||{};try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}
+const free=!!o.free,r=o.r||rankOf(S.xp),c=o.c||pickCase(r,free);UI.v='';
+M={c,r,free,t:0,st:[],miss:[],early:[],mat:new Set(),sic:new Set(),rm:new Set(),add:new Set(),ex:new Set(),q:new Set(),it:new Set(),order:[],tab:'val',so:{g:null,msa:null,inf:new Set()},car:null,evt:null,dA:null,dR:null,hand:new Set(),rip:new Set(),help:3,hs:{},dest:false,ov:{},fxd:new Set(),fxN:[],voice:null,vs:new Set(),sceneStart:null,cb:0,ab:0,rv:0,qz:{},quiz:null,call:null,acts:0,rs:0,evtLate:0,tl:{},over:[],dlog:[],tk:new Set(),ld:new Set(),rpa:new Set(),ra:null,rb:null,pk:null,psc:null};
+if(M.r.id==='autista')M.aq=shuffle(AQ).slice(0,2).map((q,i)=>Object.assign({},q,{at:['andata','valuta'][i]}));
+M.chat=shuffle(CHAT).slice(0,2).filter(([w])=>w!==CREW[M.r.role]);
+if(o.skipSede){alarm();go('dispatch')}else if(M.r.id==='autista'){aStart()}else{go('sede');later('sede',()=>{alarm();go('dispatch')},4200)}}
+function evaluate(){const c=M.c,cats=[],N=[];const add=(n,v,max)=>cats.push({n,v:Math.max(0,Math.min(max,Math.round(v))),max});
+add('Stati al tablet',15-5*M.miss.length-3*M.early.length,15);
+M.miss.forEach(i=>N.push([0,`Stato «${STL[i]}» non inviato: la SOREU deve sapere sempre dove sei.`]));
+M.early.forEach(i=>N.push([0,`Stato «${STL[i]}» inviato prima di essere arrivati: gli orari devono essere veri.`]));
+if(!M.miss.length&&!M.early.length)N.push([1,'Tutti gli stati inviati al momento giusto.']);
+const mm=c.mat.filter(x=>!M.mat.has(x));add('Materiale',10*(c.mat.length-mm.length)/c.mat.length,10);
+if(mm.length)N.push([0,'Materiale dimenticato in ambulanza: '+mm.map(x=>MAT.find(m=>m.id===x).l.toLowerCase()).join(', ')+'.']);
+const so=[...SAFE,...c.scene];let sg=0,sgt=0;so.forEach((o,i)=>{if(o.v>0){sgt++;if(M.sic.has(i))sg++;else N.push([0,'Sicurezza: '+o.f])}else if(o.v<0&&M.sic.has(i)){sg--;N.push([0,o.f])}});add('Sicurezza della scena',10*sg/sgt,10);
+const me=c.ess.filter(x=>!M.ex.has(x));let vv=25*(c.ess.length-me.length)/c.ess.length;
+if(me.length)N.push([0,'Valutazione incompleta: mancano '+me.map(x=>EX.find(e=>e.id===x).l.toLowerCase()).join(', ')+'.']);else N.push([1,'Valutazione primaria completa.']);
+const ix=(k,v)=>M.order.findIndex(o=>o[0]===k&&o[1]===v);
+if(c.rule==='acr'){const r=ix('i',0);const bad=M.order.slice(0,r<0?M.order.length:r).filter(o=>o[0]==='e'&&!['cosc','vie','fr','fc'].includes(o[1]));if(bad.length){vv-=8;N.push([0,'In arresto hai perso tempo a misurare '+[...new Set(bad.map(o=>EX.find(e=>e.id===o[1]).l.toLowerCase()))].join(', ')+' prima di comprimere.'])}}
+if(c.rule==='x'){const f=M.order.find(o=>o[0]==='e');if(f&&f[1]!=='emo'){vv-=5;N.push([0,"Nel trauma maggiore si parte dalla X: emorragie massive prima di tutto."])}}
+add('Valutazione',vv,25);
+const kq=c.qs.filter(q=>q.k===2),mq=kq.filter(q=>!M.q.has(q.id)),irr=c.qs.filter(q=>q.k===0&&M.q.has(q.id)).length;
+add('Anamnesi',15*(kq.length-mq.length)/kq.length-2*irr,15);mq.forEach(q=>N.push([0,`Domanda chiave non fatta: «${q.q}»`]));
+if(irr)N.push([0,`${irr===1?'Una domanda poco utile':irr+' domande poco utili'}: sulla scena il tempo conta.`]);
+let tg=0,tgt=0,tb=0;c.ints.forEach((o,i)=>{if(o.v>0){tgt++;if(M.it.has(i))tg++;else N.push([0,'Non hai fatto: '+o.l.toLowerCase()+'. '+o.f])}else if(o.v<0&&M.it.has(i)){tb++;N.push([0,o.f])}});
+let tv=20*tg/tgt-7*tb;
+if(c.rule==='gli'&&M.it.has(0)){const a=ix('i',0),b=ix('e','gli');if(b<0||b>a){tv-=6;N.push([0,"Hai dato lo zucchero prima di misurare la glicemia: prima si misura, poi si tratta."])}}
+M.fxN.forEach(n=>N.push([0,n]));tv-=4*M.fxN.length;
+add('Trattamento',tv,20);
+const s=c.soreu;let sv=0;if(M.so.chg)N.push([0,'Hai corretto il codice solo dopo che la SOREU te l\'ha fatto notare.']);if(M.so.g===s.g)sv+=M.so.chg?5:8;else if(s.ok.includes(M.so.g)){sv+=4;N.push([0,s.why])}else N.push([0,'Codice di gravità: '+s.why]);
+if(M.so.msa===s.msa)sv+=4;else N.push([0,s.msa?"Serviva l'MSA: il quadro richiedeva un mezzo avanzato.":"L'MSA non serviva: è una risorsa da lasciare libera per chi ne ha bisogno."]);
+const ki=s.items.filter(x=>x.k),ks=ki.filter(x=>M.so.inf.has(s.items.indexOf(x))).length,ds=s.items.filter((x,i)=>!x.k&&M.so.inf.has(i)).length;
+sv+=8*ks/ki.length-2*ds-2*M.cb-1*M.ab;add('Comunicazione SOREU',sv,20);
+s.items.forEach((x,i)=>{if(x.c&&!M.so.inf.has(i))N.push([0,`Alla centrale è mancato un dato decisivo: ${x.h.toLowerCase()}. Destinazione meno appropriata.`])});
+if(M.cb)N.push([0,"La SOREU ti ha rimandato a rivalutare: raccogli tutto prima di chiamare."]);if(M.ab)N.push([0,"La centrale ha dovuto chiederti un dato: andava detto subito."]);
+if(M.dest)N.push([1,"La centrale ha potuto scegliere l'ospedale giusto."]);if(ds)N.push([0,'Hai riempito la comunicazione di dettagli inutili.']);
+const co=c.car[M.car],eo=c.evt.o[M.evt];add('Carico e trasporto',(co.v>0?5:co.v===0?2:0)+(M.evtLate?4:eo.v>0?10:0),15);if(M.evtLate)N.push([0,"In viaggio hai esitato: Paolo ha deciso al posto tuo."]);if(co.f)N.push([0,co.f]);if(!M.evtLate){if(eo.v>0)N.push([1,'Rivalutazione in viaggio corretta.']);else N.push([0,eo.f])}
+if(M.r.id==='autista'){const a=dA()[M.dA],b=DR[M.dR];add('Guida',(a.v>0?5:a.v===0?2:0)+(b.v>0?5:b.v===0?2:0),10);[a,b].forEach(o=>{if(o.f)N.push([0,o.f])})}
+const qk=Object.keys(M.qz);if(qk.length){const ok=qk.filter(k=>M.qz[k].ok).length;add(M.r.id==='cs'?'Domande di Luca':'Domande di Paolo',10*ok/qk.length,10);(QUIZ[c.id]||[]).forEach(q=>{if(M.qz[q.at]&&!M.qz[q.at].ok)N.push([0,'Alla domanda «'+q.q+'» la risposta era: '+q.o[0].toLowerCase()+'. '+q.why]);else if(M.qz[q.at])N.push([1,'Risposta giusta a «'+q.q+'»'])})}
+const hk=c.hand.filter(x=>x.k),hs=hk.filter(x=>M.hand.has(c.hand.indexOf(x))).length,hd=c.hand.filter((x,i)=>!x.k&&M.hand.has(i)).length;
+add('Consegna in PS',10*hs/hk.length-2*hd,10);if(hs<hk.length)N.push([0,`Consegna incompleta: ${hk.length-hs} informazioni importanti non passate al triage.`]);
+let ch=0,rg=0;RIP.forEach((o,i)=>{if(M.rip.has(i))rg+=o.v});ch+=10*Math.max(0,rg)/3;if(rg<3&&!M.rip.has(3))N.push([0,'Ripristino incompleto: sanificazione, materiale e scheda vanno fatti prima di tornare liberi.']);if(M.rip.has(3))N.push([0,"Il mezzo va ripristinato subito: la prossima missione può arrivare tra un minuto."]);
+add('Chiusura',ch,10);
+const sceneT=Math.round(M.st[2]-M.sceneStart);add('Tempi sulla scena',(sceneT<=c.target?10:10-(sceneT-c.target))-2*M.over.length,10);if(M.over.length)N.push([0,'Fasi chiuse fuori tempo: '+M.over.map(k=>TN[k].toLowerCase()).join(', ')+'.']);
+if(sceneT>c.target)N.push([0,`Tempo sulla scena ${sceneT} minuti, obiettivo entro ${c.target}.`]);else N.push([1,`Tempo sulla scena nei limiti (${sceneT} su ${c.target} minuti).`]);
+const tot=cats.reduce((a,k)=>a+k.v,0),max=cats.reduce((a,k)=>a+k.max,0);
+return{cats,notes:N,pct:Math.round(tot/max*100),sceneT}}
+function finish(){const X=evaluate(),before=rankOf(S.xp);X.xp=M.free?0:Math.round(X.pct*M.r.mult);if(M.free){S.fn=(S.fn||0)+1;S.hist.unshift({c:M.c.title,p:X.pct,f:1});S.hist=S.hist.slice(0,20);S.played=[...new Set([...(S.played||[]),M.c.id])];save();M.res=X;go('debrief');return}S.xp+=X.xp;S.n++;S.last=M.c.id;S.played=[...new Set([...(S.played||[]),M.c.id])];S.hist.unshift({c:M.c.title,p:X.pct});S.hist=S.hist.slice(0,20);
+const after=rankOf(S.xp);X.up=after!==before?after.n.toLowerCase():null;save();M.res=X;go('debrief')}
+
+const A={
+start:()=>startShift(),home:()=>{M=null;UI.v='';render();scrollTo(0,0)},
+ui:v=>{UI.v=v||'';render();scrollTo(0,0)},
+free:v=>startShift({free:1,r:RANKS[+v]}),
+time:v=>{S.opt.time=v;save();render()},
+exp:()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));try{navigator.clipboard.writeText(code).then(()=>toast('Codice copiato: incollalo in una nota per conservarlo'),()=>{UI.code=code;toast('Copia il codice qui sotto');render()})}catch(e){UI.code=code;render()}},
+imp:()=>{const v=(document.getElementById('impc')||{}).value||'';try{const r=JSON.parse(decodeURIComponent(escape(atob(v.trim()))));if(typeof r.xp!=='number')throw 0;S=fix(r);save();UI.v='';toast('Progressi caricati');render()}catch(e){toast('Codice non valido')}},
+rientro:()=>{M.phase='rientro';sub(0);const n=pickCase(M.r,M.free);later('rientro',()=>{if(Math.random()<.5){M.nextC=n;alarmSoft();sub(1)}else sub(2)},2600)},
+chain:()=>startShift({free:M.free,r:M.free?M.r:rankOf(S.xp),c:M.nextC,skipSede:1}),
+again:()=>startShift({free:M.free,r:M.free?M.r:rankOf(S.xp)}),
+reset:()=>{if(rq){S=blank();save();rq=false;toast('Carriera azzerata')}else{rq=true;setTimeout(()=>{rq=false;if(!M)render()},3000)}render()},
+st:v=>{const i=+v;if(i!==M.st.length)return;if((i===1&&M.phase==='andata'&&M.sub<2)||(i===3&&M.phase==='trasporto'&&M.sub<4)||(i===2&&M.car==null)||(i===4&&M.phase!=='chiusura'))M.early.push(i);M.st[i]=M.t;bip();toast('Stato inviato: '+STL[i],1800);render()},
+qa:v=>{const Q=M.quiz;Q.ans=+v;M.qz[Q.at].ok=Q.ans===0;render()},
+qc:()=>{const cb=M.quiz.cb;M.quiz=null;render();if(cb)cb()},
+help:k=>{if(M.help>0){M.help--;M.hs[k]=1;render()}},
+toAndata:()=>{if(gate(0))return;M.t+=1;go(M.r.id==='autista'?'a_route':'andata')},
+mat:v=>{tog(M.mat,v);render()},dA:v=>{M.dA=+v;render()},
+partiA:()=>{if(M.r.id==='autista'&&M.dA==null)return toast("Scegli come guidare all'andata");sub(1);
+const L=M.c.road.map(([k,t])=>[who(k),t]).filter(x=>x[0]);if(M.c.inv[2]!=='verde')L.unshift([who('Autista')||'Tu',"Sirene e lampeggianti, si va."]);let i=0;
+const show=()=>{const e=document.getElementById('tick');if(!e||!M||M.phase!=='andata'||M.sub!==1)return;if(i<L.length){M.radio=`<div class="rh">${L[i][0]}</div><p>«${L[i][1]}»</p>`;e.innerHTML=M.radio;i++;tk=setTimeout(show,1500)}else{quizFor('andata',()=>{M.t+=M.c.travel;sub(2)})}};show()},
+scendi:()=>{if(gate(1))return;M.sceneStart=M.t;M.voice=null;checkVoices();go('scena')},
+sic:v=>{const i=+v,o=[...SAFE,...M.c.scene][i];tog(M.sic,i);if(o.rm)M.sic.has(i)?M.rm.add(o.rm):M.rm.delete(o.rm);if(o.add)M.sic.has(i)?M.add.add(o.add):M.add.delete(o.add);if(M.sic.has(i))tick(.25);if(isA()&&o.v<0&&M.sic.has(i))toast('Paolo: «Aspetta. '+o.f+'»');render()},
+avvicina:()=>{tick(1);go('valuta')},
+tab:v=>{M.tab=v;render()},
+ex:v=>{const re=M.ex.has(v);M.ex.add(v);M.order.push(['e',v]);if(re)M.rv++;tick(re?.25:(EX.find(e=>e.id===v).m||.5));act();render()},
+q:v=>{if(M.q.has(v))return;M.q.add(v);M.order.push(['q',v]);const q=M.c.qs.find(x=>x.id===v);M.voice={w:q.w||M.c.p.n.split(' ')[0],t:q.a};tick(.5);act();render()},
+it:v=>{const i=+v;if(M.it.has(i))return;M.it.add(i);M.order.push(['i',i]);tick(1);const o=M.c.ints[i];if(isA()&&o.v<0)toast('Paolo: «Fermo! '+o.f+'»');act();render()},
+toSoreu:()=>{if(M.call&&M.call.step==='away')return A.recall();if(!senior()&&!M.call){const m=missing();if(m.e.length||m.q.length||m.i.length)return go('pre')}enterCall()},
+toSoreu2:()=>enterCall(),back:()=>go('valuta'),
+inf:v=>{tog(M.so.inf,+v);render()},
+report:f=>{const s=M.c.soreu,its=s.items;if(!M.so.inf.size){if(f!==true)return toast('Scegli almeno una cosa da dire');const C=M.call;C.step=null;C.log.push({w:'U',t:'Siamo sul posto, stiamo ancora valutando…'});M.cb++;C.pend=its.findIndex(x=>x.c);delete M.tl.report;return say(["Così non mi basta. Rivaluta il paziente e richiamami con i dati."],()=>{C.step='away'})}M.call.reported=1;M.call.step=null;
+M.call.log.push({w:'U',t:[...M.so.inf].sort((a,b)=>a-b).map(i=>its[i].t).join('. ')+'.'});M.t+=1;
+const d=its.filter((x,i)=>!x.k&&x.k!==undefined&&M.so.inf.has(i));const L=[];if(d.length)L.push(`«${d[0].t}»: questo non mi serve, restiamo sul clinico.`);L.push('Ricevuto. Che codice di gravità mi dai?');
+say(L,()=>{M.call.step='grav';if(isA())M.call.log.push({w:'P',t:"Pensa a quanto è grave adesso e a quanto può peggiorare nei prossimi minuti."})})},
+gr:v=>{const s=M.c.soreu;M.call.step=null;M.call.log.push({w:'U',t:`Codice ${CN[v].toLowerCase()}.`});M.so.g=v;
+if(v!==s.g&&!s.ok.includes(v)&&!M.call.chal){M.call.chal=1;say([CHAL[M.c.id]||'Sei sicuro?'],()=>M.call.step='chal')}else nextAsk()},
+chal:v=>{M.call.step=null;if(v==='ok')M.call.log.push({w:'U',t:'Confermo.'});else{M.call.log.push({w:'U',t:`Correggo: codice ${CN[v].toLowerCase()}.`});M.so.g=v;M.so.chg=1}nextAsk()},
+ask:v=>{const C=M.call,x=M.c.soreu.items[C.pend];C.step=null;
+if(v==='a'){C.log.push({w:'U',t:x.t+'.'});M.so.inf.add(C.pend);M.ab++;M.t+=.5;say(['Ok, segnato.'],nextAsk)}
+else{C.log.push({w:'U',t:'Non lo so.'});if(C.retry.has(C.pend)){C.skip.add(C.pend);say(['Va bene, procediamo con quello che abbiamo.'],nextAsk)}else{C.retry.add(C.pend);M.cb++;say(["Allora rivaluta e richiamami appena ce l'hai. Resto in attesa."],()=>{C.step='away'})}}},
+recall:()=>{const C=M.call;M.t+=.5;go('soreu');C.log.push({w:'sys',t:`Richiami la SOREU · ${fmt(M.t)}`});say(['Dimmi, MSB Navigli 12.'],C.reported?nextAsk:()=>{C.step='open'})},
+ms:v=>{const C=M.call,s=M.c.soreu;C.step=null;M.so.msa=v==='1';C.log.push({w:'U',t:v==='1'?'Sì, chiedo un mezzo avanzato.':'No, non serve.'});M.t+=.5;
+M.dest=s.items.every((x,i)=>!x.c||M.so.inf.has(i));const L=[];
+if(M.so.msa&&s.msa)L.push(s.msaT);else if(M.so.msa&&!s.msa)L.push("L'MSA non serve per questo quadro, procedete voi.");else if(!M.so.msa&&s.msa)L.push("Dal quadro serve un mezzo avanzato: vi mando comunque l'MSA.");
+L.push(`Destinazione: ${M.dest?s.ok1:s.ko1}.`);L.push('Aggiornami se cambia qualcosa. Buon lavoro.');say(L,()=>C.step='end')},
+toCarico:()=>go('carico'),
+car:v=>{if(M.car==null)M.t+=3;M.car=+v;render()},
+toTrasp:()=>{if(M.car==null)return toast('Scegli come caricare il paziente');if(gate(2))return;go('trasporto')},
+dR:v=>{M.dR=+v;render()},
+parti:()=>{if(M.r.id==='autista'&&M.dR==null)return toast('Scegli come guidare');sub(1);later('trasporto',()=>{M.t+=Math.round(M.c.toHosp/2);sub(2);alarmSoft();later('trasporto',()=>{if(M.sub===2&&M.evt==null){M.evtLate=1;A.evt(String(M.c.evt.o.findIndex(o=>o.v>0)))}},30000)},2600)},
+evt:v=>{M.evt=+v;M.t+=1;sub(3);later('trasporto',()=>{M.t+=Math.round(M.c.toHosp/2);sub(4)},3600)},
+scarica:()=>{if(gate(3))return;go('ospedale')},
+hand:v=>{tog(M.hand,+v);render()},consegna:()=>{M.t+=3;sub(1)},
+toChius:()=>go('chiusura'),
+rip:v=>{tog(M.rip,+v);render()},
+chiudi:()=>{if(gate(4))return;finish()}};
+
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f)f(b.dataset.v)});
+render();
+
+// ===== Percorso AUTISTA =====
+const CHK=[{id:'fuel',l:'Carburante',ok:'Tre quarti di serbatoio'},{id:'o2f',l:'Ossigeno fisso di bordo',ok:'180 bar, pieno'},{id:'o2p',l:'Bombola portatile',ok:'200 bar, piena',ko:'20 bar: quasi vuota',fix:'Sostituisco la bombola portatile con una piena'},
+{id:'luci',l:'Lampeggianti e sirena',ok:'Funzionanti',ko:'Lampeggiante posteriore destro spento',fix:'Segnalo il guasto alla sede e cambio la lampadina di scorta'},{id:'gomme',l:'Pneumatici',ok:'Pressione corretta',ko:'Posteriore sinistro sgonfio',fix:'Gonfio la gomma e lo segnalo sul registro del mezzo'},
+{id:'dae',l:'DAE',ok:'Batteria carica, piastre in scadenza tra due mesi'},{id:'barella',l:'Barella e cinghie',ok:'Freni e cinture a posto'},{id:'asp',l:'Aspiratore',ok:'Carico',ko:'Batteria scarica',fix:'Lo metto in carica e prendo quello di scorta'},{id:'radio',l:'Tablet e radio',ok:'Accesi e collegati alla SOREU'}];
+const DRS=[
+{id:'rosso',w:'caldo',k:'rosso',t:"Incrocio con semaforo rosso. Le auto si fermano a metà, una a destra non vi ha visti.",o:[{l:"Rallento fin quasi a fermarmi e passo solo quando tutti mi hanno visto",v:1},{l:"Passo deciso: ho sirena e lampeggianti",v:-1,f:"Il codice della strada vi consente di non rispettare il rosso, ma con la massima prudenza: un incidente in emergenza non aiuta nessuno."},{l:"Mi fermo e aspetto il verde",v:0,f:"Troppo prudente: con i dispositivi attivi si può passare, dopo aver verificato."}]},
+{id:'auto',w:'caldo',k:'auto',t:"Corsia unica, l'auto davanti non sa dove spostarsi e frena a scatti.",o:[{l:"Resto a distanza, spengo la sirena per un attimo e aspetto che accosti",v:1},{l:"Mi incollo al paraurti lampeggiando con gli abbaglianti",v:-1,f:"Mettere fretta a chi è nel panico crea manovre pericolose."},{l:"Lo supero sulla linea continua senza visibilità",v:-1,f:"Sorpasso cieco: rischio frontale altissimo."}]},
+{id:'tram',w:'caldo',k:'tram',t:"Viale con il tram fermo alla fermata e la corsia libera accanto.",o:[{l:"Rallento molto: i passeggeri scendono e attraversano davanti al tram",v:1},{l:"Passo accanto al tram a velocità normale",v:-1,f:"Chi scende dal tram attraversa senza guardare: si passa a passo d'uomo."},{l:"Mi accodo dietro al tram finché riparte",v:0,f:"Si perde tempo: si può superare con estrema prudenza."}]},
+{id:'pedone',w:'any',k:'pedone',t:"Un pedone con le cuffie attraversa sulle strisce e non sente la sirena.",o:[{l:"Freno con anticipo e lo lascio passare",v:1},{l:"Suono il clacson e passo",v:-1,f:"Potrebbe spaventarsi e fermarsi in mezzo: si frena."},{l:"Lo scarto passando sulla corsia opposta",v:0,f:"Manovra improvvisa e rischiosa: meglio frenare."}]},
+{id:'rotonda',w:'caldo',k:'rotonda',t:"Rotonda piena di auto ferme.",o:[{l:"Entro piano, mi faccio vedere e la percorro nel senso giusto",v:1},{l:"La percorro contromano: è più corto",v:-1,f:"Contromano in rotonda nessuno vi aspetta: rischio di impatto frontale."},{l:"Salto il cordolo centrale",v:-1,f:"Si danneggia il mezzo e si scuote tutto il materiale."}]},
+{id:'bus',w:'caldo',k:'bus',t:"Corsia preferenziale libera, con un autobus alla fermata più avanti.",o:[{l:"Uso la preferenziale e rallento vicino alla fermata",v:1},{l:"Resto in coda con le auto",v:0,f:"Con i dispositivi attivi la preferenziale si può usare: si guadagna tempo."},{l:"Supero il bus a destra sul marciapiede",v:-1,f:"Il marciapiede è dei pedoni."}]},
+{id:'coda',w:'verde',k:'coda',t:"Codice verde, coda al semaforo.",o:[{l:"Resto in coda rispettando il codice della strada",v:1},{l:"Accendo i lampeggianti per passare",v:-1,f:"In codice verde non si usano i dispositivi."},{l:"Uso la corsia del tram per saltare la coda",v:-1,f:"Senza dispositivi è un'infrazione come per chiunque."}]},
+{id:'accosta',w:'any',k:'accosta',t:"Un'auto inchioda e accosta di colpo a destra appena vi sente.",o:[{l:"Mantengo la distanza e la supero solo quando è ferma",v:1},{l:"La supero subito mentre si sposta",v:-1,f:"Chi accosta di scatto può ripartire o aprire la portiera."},{l:"Inchiodo anch'io",v:0,f:"Con la giusta distanza non serve: basta rallentare."}]},
+{id:'pave',w:'ritorno',k:'pave',t:"Pavé e binari del tram sul percorso, paziente a bordo.",o:[{l:"Rallento sul pavé e prendo i binari dritti",v:1},{l:"Vado dritto alla stessa velocità",v:-1,f:"Le vibrazioni sul pavé sono un supplizio per il paziente e chi lo assiste."},{l:"Cambio corsia all'ultimo per evitare i binari",v:0,f:"Manovra brusca: meglio rallentare."}]},
+{id:'pa',w:'ritorno',k:'auto',t:"Dal vano Paolo: «Marco, vai piano un minuto, sto misurando la pressione!»",o:[{l:"Rallento e tengo velocità costante finché ha finito",v:1},{l:"«Non posso, siamo in ritardo!»",v:-1,f:"Una misura sbagliata può cambiare la gestione del paziente."},{l:"Mi fermo in mezzo alla carreggiata",v:0,f:"Basta rallentare: fermarsi in mezzo alla strada è pericoloso."}]},
+{id:'frena',w:'ritorno',k:'rosso',t:"Semaforo che diventa giallo proprio adesso, paziente a bordo.",o:[{l:"Rallento dolcemente e mi fermo, senza frenata brusca",v:1},{l:"Accelero per passare col giallo",v:-1,f:"Accelerazioni brusche sbilanciano chi è in piedi nel vano."},{l:"Inchiodo all'ultimo",v:-1,f:"Una frenata brusca può far cadere il soccorritore e il materiale."}]}];
+const APARK={
+sca:[{l:"Davanti al portone, lampeggianti accesi, senza bloccare l'incrocio",v:1},{l:"In doppia fila a cento metri, per non disturbare",v:0,f:"Cento metri in più con la sedia portantina."},{l:"Davanti al passo carraio dei box, a motore spento e chiuso a chiave",v:-1,f:"Il mezzo va lasciato in posizione utile e pronto a ripartire, non chiuso lontano dall'equipaggio."}],
+ictus:[{l:"Nel cortile interno, vicino alla porta, con il muso verso l'uscita",v:1},{l:"In strada fuori dal cortile",v:0,f:"Si allunga il percorso con la paziente."},{l:"In retromarcia nel cortile bloccando l'uscita delle auto e l'unica via di fuga",v:-1,f:"Il mezzo deve poter ripartire subito senza manovre."}],
+caduta:[{l:"Davanti al portone, il più vicino possibile alle scale",v:1},{l:"Nel parcheggio del supermercato di fronte",v:0,f:"Con barella a cucchiaio e telo, ogni metro conta."},{l:"Sul marciapiede, chiudendo l'accesso al portone",v:-1,f:"Così la barella non passa."}],
+acr:[{l:"Davanti all'ingresso, lasciando lo spazio per l'MSA in arrivo",v:1},{l:"Nel parcheggio della palestra",v:0,f:"Un minuto in più a piedi con DAE e zaino."},{l:"Davanti all'ingresso occupando anche lo spazio per l'automedica",v:-1,f:"L'MSA deve poter arrivare vicino: lasciatele spazio."}],
+asma:[{l:"Dal cancello sul retro, vicino all'aula",v:1},{l:"Davanti all'ingresso principale",v:0,f:"Più lontano dall'aula al primo piano."},{l:"Nel cortile, in mezzo agli studenti in ricreazione",v:-1,f:"Muoversi in mezzo ai ragazzi è pericoloso."}],
+ipo:[{l:"Davanti alla reception, nell'area carico e scarico",v:1},{l:"Nel parcheggio interrato dell'edificio",v:0,f:"Con la sedia portantina si perde tempo."},{l:"Sulla pista ciclabile davanti all'ingresso",v:-1,f:"Si mette in pericolo chi passa in bici."}],
+moto:[{l:"Di traverso tra il traffico e la scena, lampeggianti accesi",v:1},{l:"Oltre l'incidente, a scena superata",v:0,f:"Così il mezzo non protegge l'equipaggio."},{l:"A cinquanta metri, a lato, per non intralciare il traffico",v:-1,f:"L'equipaggio resta esposto alle auto che passano."}],
+alcol:[{l:"Sul ponte, il più vicino possibile, con i lampeggianti per farvi trovare",v:1},{l:"In mezzo all'Alzaia pedonale tra la folla",v:-1,f:"Guidare in mezzo alla folla è pericolosissimo."},{l:"Nella via dietro, a luci spente",v:0,f:"Difficile da raggiungere con la barella e poco visibile."}],
+parto:[{l:"Davanti al portone, pronto a ripartire",v:1},{l:"Nel controviale",v:0,f:"Qualche metro in più con la sedia."},{l:"Sul passo carraio, chiudendo l'uscita del box dei vicini",v:-1,f:"Di notte i vicini possono doverlo usare: si lascia libero se possibile."}],
+conv:[{l:"Davanti al portone, lampeggianti accesi",v:1},{l:"Dietro l'angolo",v:0,f:"Con un bambino in braccio ogni secondo conta per i genitori."},{l:"Sul marciapiede, bloccando la carrozzina di un passante",v:-1,f:"Si lascia sempre il passaggio pedonale."}]};
+const AROUTE={sca:["Circonvallazione esterna, viali larghi","Scorciatoia nelle vie del quartiere","Dal centro, Corso Buenos Aires"],ictus:["Viale Monza, diretto","Vie interne di NoLo","Dal centro, Stazione Centrale"],caduta:["Viale Papiniano e Via Washington","Vie interne di San Siro","Circonvallazione fino a Lotto"],acr:["Viale Romagna, diretto","Vie interne di Città Studi","Dal centro, Porta Venezia"],asma:["Viale Lorenteggio, diretto","Vie interne del Giambellino","Circonvallazione e poi Lorenteggio"],ipo:["Viale Monte Grappa e Melchiorre Gioia","Vie interne dell'Isola","Dal centro, Piazza della Repubblica"],moto:["Viale Zara e Fulvio Testi","Vie interne di Niguarda","Tangenziale Nord"],alcol:["Ripa di Porta Ticinese","Vicoli dei Navigli","Circonvallazione e poi Alzaia"],parto:["Corso Lodi, diretto","Vie interne di Corvetto","Tangenziale Est"],conv:["Via Ripamonti, diretta","Vie interne di Vigentino","Circonvallazione esterna"]};
+const AQ=[{q:"Con sirene e lampeggianti accesi, puoi passare col rosso?",o:["Sì, ma solo dopo aver rallentato e verificato che tutti si siano fermati","Sì, sempre: hai la precedenza","No, mai"],why:"Il codice della strada permette ai mezzi in emergenza di non rispettare alcune regole, ma sempre con la massima prudenza."},
+{q:"Cosa dice alla SOREU lo stato «Partenza dal posto»?",o:["Che il paziente è a bordo e stiamo andando in ospedale","Che siamo partiti dalla sede","Che siamo liberi"],why:"Ogni stato racconta alla centrale cosa sta facendo il mezzo: è il tuo compito tenerlo aggiornato."},
+{q:"Perché si guida fluido con il paziente a bordo?",o:["Accelerazioni e frenate peggiorano il paziente e impediscono di assisterlo","Per risparmiare carburante","Per non svegliare il paziente"],why:"Nel vano l'equipaggio lavora in piedi o seduto: ogni scossone è un rischio."},
+{q:"Codice verde all'andata: come si viaggia?",o:["Senza dispositivi, rispettando il codice della strada","Con la sirena ma piano","Con i soli lampeggianti"],why:"Il verde non è un'emergenza: niente dispositivi."},
+{q:"Su un incidente stradale, dove metti l'ambulanza?",o:["Tra il traffico e la scena, a protezione, con i lampeggianti accesi","Il più lontano possibile","Oltre l'incidente"],why:"Il mezzo fa da scudo all'equipaggio."},
+{q:"Cosa controlli sempre a inizio turno?",o:["Carburante, ossigeno, dispositivi, presidi e DAE","Solo il carburante","Niente, lo fa il turno prima"],why:"Il mezzo è sotto la tua responsabilità per tutto il turno."}];
+const ALOAD=[{l:"Freni della barella inseriti durante il carico",v:1,f:"Una barella che scappa sullo scivolo è un incidente classico."},{l:"Barella agganciata al sistema di ancoraggio",v:1,f:"In frenata una barella non agganciata diventa un proiettile."},{l:"Cinture del paziente allacciate",v:1,f:"Il paziente va trattenuto come chiunque in un veicolo."},{l:"Il familiare viaggia davanti con la cintura",v:1,f:"Nel vano serve spazio per lavorare."},{l:"Il familiare in piedi nel vano per stare vicino",v:-1,f:"Nessuno viaggia in piedi e senza cintura."},{l:"Parto con il portellone posteriore solo accostato",v:-1,f:"Le porte si chiudono e si verificano prima di muoversi."}];
+const ARIP=[{l:"Sanifico il vano sanitario e la barella",v:1},{l:"Cambio o ricarico la bombola usata",v:1},{l:"Controllo il carburante, rifornisco se serve",v:1},{l:"Riordino presidi e materiale usato",v:1},{l:"Lascio il mezzo in camera calda e vado a prendere un caffè",v:-1,f:"La camera calda va liberata subito per le altre ambulanze."}];
+function cab(k,night,dev){const sky=night?'#0f1626':'#bcd6e6',bl=night?'#1b2232':'#a9a29a',br=night?'#20283a':'#b9b0a4';
+let g=`<rect width="360" height="220" fill="${sky}"/><path d="M0 0h120l30 110H0z" fill="${bl}"/><path d="M360 0H240l-30 110h150z" fill="${br}"/>`;
+g+=`<g fill="${night?'#f1c56b':'#8aa3b5'}" opacity="${night?.8:.6}">${[[20,20],[60,40],[24,70],[300,24],[320,62],[270,48]].map(([x,y])=>`<rect x="${x}" y="${y}" width="14" height="16"/>`).join('')}</g>`;
+g+=`<path d="M0 220L150 110h60L360 220z" fill="${night?'#2b3038':'#4a4f57'}"/><path d="M0 220L150 110h-14L0 196z" fill="${night?'#3a3f48':'#8f8a84'}"/><path d="M360 220L210 110h14L360 196z" fill="${night?'#3a3f48':'#8f8a84'}"/>`;
+g+=[0,1,2,3].map(i=>{const y1=116+i*i*7+i*10,y2=y1+4+i*3,w=1+i*1.6;return `<path d="M${180-w} ${y1}h${2*w}l${w*.4} ${y2-y1}h-${2*w+w*.8}z" fill="#e9e6df" opacity=".85"/>`}).join('');
+if(k==='rosso')g+=`<rect x="248" y="56" width="5" height="84" fill="#2a2d33"/><rect x="240" y="40" width="20" height="44" rx="4" fill="#1d2025"/><circle cx="250" cy="50" r="5" fill="#ff3b30"/><circle cx="250" cy="62" r="5" fill="#4a3a1a"/><circle cx="250" cy="74" r="5" fill="#1f3a26"/>${[0,1,2,3,4].map(i=>`<rect x="${110+i*30}" y="150" width="16" height="8" fill="#e9e6df" opacity=".8"/>`).join('')}<rect x="270" y="120" width="44" height="22" rx="5" fill="#c9ced6"/>`;
+if(k==='auto'||k==='accosta')g+=`<g transform="${k==='accosta'?'translate(46 4) rotate(8 180 140)':''}"><rect x="140" y="118" width="80" height="42" rx="8" fill="#8c96a0"/><rect x="150" y="122" width="60" height="16" rx="4" fill="#3d4650"/><rect x="142" y="142" width="14" height="6" rx="2" fill="#ff4d4d"/><rect x="204" y="142" width="14" height="6" rx="2" fill="#ff4d4d"/><rect x="164" y="148" width="32" height="7" fill="#e8e6df"/></g>`;
+if(k==='tram')g+=`<rect x="96" y="64" width="98" height="104" rx="10" fill="#f2b233"/><rect x="104" y="74" width="82" height="40" rx="4" fill="#2c3a46"/><rect x="104" y="128" width="20" height="8" fill="#fff8d0"/><rect x="166" y="128" width="20" height="8" fill="#fff8d0"/><g>${man({x:216,y:170,s:.45,c:'#7a4b9e'})}${man({x:236,y:172,s:.45,c:'#3d6aa0',flip:1})}</g><path d="M60 220L150 110M120 220L160 110" stroke="#c8c4bb" stroke-width="2"/>`;
+if(k==='pedone')g+=`${[0,1,2,3,4,5].map(i=>`<rect x="${96+i*28}" y="146" width="18" height="10" fill="#e9e6df"/>`).join('')}${man({x:196,y:160,s:.5,c:'#2f7a6b'})}<rect x="188" y="100" width="4" height="8" rx="2" fill="#111"/>`;
+if(k==='rotonda')g+=`<ellipse cx="180" cy="122" rx="60" ry="12" fill="#5d8a52"/><ellipse cx="180" cy="122" rx="66" ry="15" fill="none" stroke="#e9e6df" stroke-width="2"/><rect x="104" y="128" width="40" height="18" rx="5" fill="#8c96a0"/><rect x="214" y="126" width="40" height="18" rx="5" fill="#b85a4a"/>`;
+if(k==='bus')g+=`<rect x="196" y="74" width="70" height="80" rx="6" fill="#d8d3c4"/><rect x="202" y="80" width="58" height="26" fill="#2c3a46"/><text x="190" y="182" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="16" fill="#e9e6df">BUS</text>`;
+if(k==='coda')g+=[[150,124,.7],[120,140,.9],[200,140,.9],[160,156,1.05]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="0" y="0" width="56" height="30" rx="6" fill="#8c96a0"/><rect x="2" y="18" width="10" height="5" fill="#ff4d4d"/><rect x="44" y="18" width="10" height="5" fill="#ff4d4d"/></g>`).join('');
+if(k==='pave')g+=`<g fill="#6a6f77">${Array.from({length:40},(_,i)=>`<rect x="${60+(i%10)*24+(Math.floor(i/10)%2)*12}" y="${160+Math.floor(i/10)*12}" width="18" height="8" rx="2"/>`).join('')}</g><path d="M80 220L160 110M150 220L172 110" stroke="#b9b5ad" stroke-width="3"/>`;
+if(k==='ps')g+=`<rect x="120" y="40" width="120" height="76" fill="#e9eef2"/><rect x="132" y="48" width="96" height="16" rx="3" fill="#c8102e"/><text x="180" y="60" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="10" fill="#fff">PRONTO SOCCORSO</text><rect x="150" y="74" width="60" height="42" fill="#9ec2d6"/>`;
+g+=`<rect y="186" width="360" height="34" fill="#15181d"/><path d="M40 220a76 60 0 0 1 152 0" fill="none" stroke="#2a2e35" stroke-width="12"/><rect x="236" y="192" width="104" height="24" rx="4" fill="#0e2a1c"/><text x="246" y="208" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="13" fill="#7fe08a">${M?'Arrivo '+fmt(M.t+3):''}</text>`;
+if(dev)g+=`<rect x="0" y="0" width="360" height="6" class="lb"/><rect x="0" y="0" width="360" height="6" class="lb lb2" opacity=".6"/>`;
+return `<svg viewBox="0 0 360 220" class="pic" role="img" aria-label="Vista dal posto di guida">${g}</svg>`}
+const isAu=()=>M&&M.r.id==='autista';
+function drPick(c,ret){const caldo=c.inv[2]!=='verde';if(ret){const r=shuffle(DRS.filter(d=>d.w==='ritorno')).slice(0,2);return r}
+return shuffle(DRS.filter(d=>d.w==='any'||d.w===(caldo?'caldo':'verde'))).slice(0,3)}
+V.a_check=()=>{const done=M.chk.seen.size===CHK.length;return `<div class="mbar"><div><div class="clk">Inizio turno</div><div class="small">Autista · check del mezzo</div></div></div><div class="wrap"><div class="picw">${svgWrap(`<rect width="360" height="220" fill="#14171c"/><g transform="translate(22 50)">${amb()}</g>`+man({x:320,y:206,uni:1,flip:1,sk:'n',s:.9}))}</div>
+<h2>Il mezzo è tuo per tutto il turno</h2><p class="mute">Tocca ogni voce per controllarla. Se trovi un problema, risolvilo prima di uscire.</p><div class="list">${CHK.map(x=>{const s=M.chk.seen.has(x.id),bad=s&&M.chk.ko.includes(x.id),fx=M.chk.fix.has(x.id);
+return `<div class="chk ${s?(bad&&!fx?'ko':'ok'):''}"><button class="ex" data-a="ck" data-v="${x.id}" ${s?'disabled':''}><span class="el">${x.l}</span>${s?`<span class="ed">${bad?x.ko:x.ok}</span>`:'<span class="et">Controlla</span>'}</button>${bad&&!fx?`<button class="rep" data-a="ckf" data-v="${x.id}">${x.fix}</button>`:''}${bad&&fx?`<div class="small okt">Risolto: ${x.fix.toLowerCase()}</div>`:''}</div>`}).join('')}</div></div>`+foot(`<button class="btn" data-a="ckdone">${done?'Mezzo pronto, si aspetta':'Esci senza finire il check'}</button>`)};
+V.a_route=()=>{const c=M.c;return mhead()+`<div class="wrap"><h2>Come ci arrivi?</h2><p class="mute">${c.addr}. Il navigatore propone tre percorsi.</p><div class="list">${AROUTE[c.id].map((l,i)=>`<button class="role ${M.ra===i?'on':''}" data-a="ra" data-v="${i}"><b>${l}</b><span>${['Circa '+c.travel+' minuti · viali larghi, si passa bene in emergenza','Circa '+(c.travel-1)+' minuti sulla carta · vie strette, doppie file e dossi','Circa '+(c.travel+3)+' minuti · più lungo ma senza sorprese'][i]}</span></button>`).join('')}</div>
+<h2>Come guidi?</h2><div class="list">${dA().map((o,i)=>opt('dA',i,o.l,M.dA===i,1)).join('')}</div></div>`+foot(`<button class="btn" data-a="aparti">Parti</button>`)};
+V.a_drive=()=>{const c=M.c,ret=M.phase==='a_drive2',d=M.drv[M.di];const dev=ret?c.soreu.g!=='verde':c.inv[2]!=='verde'&&M.dA!==1;
+if(M.dfb)return mhead()+`<div class="wrap">${cab(d.k,c.night,dev)}<div class="radio ${M.dfb.v>0?'':'alert'}"><div class="rh">${M.dfb.v>0?'Bene':'Paolo'}</div><p>${M.dfb.v>0?'Guida pulita.':M.dfb.f}</p></div></div>`;
+return mhead()+`<div class="wrap">${cab(d.k,c.night,dev)}<div class="radio"><div class="rh">${ret?'Verso l\'ospedale · paziente a bordo':'In andata'} · ${M.di+1} di ${M.drv.length}</div><p>${d.t}</p></div>${S.opt.time!=='relax'?'<div class="cdb"><i style="animation-duration:12s"></i></div>':''}<div class="list" style="margin-top:12px">${M.dord.map(i=>`<button class="opt r" data-a="dsel" data-v="${i}"><span class="box"></span><span>${d.o[i].l}</span></button>`).join('')}</div></div>`};
+V.a_drive2=V.a_drive;
+V.a_park=()=>{const c=M.c;return mhead()+`<div class="wrap">${picBox('scene')}<h2>Dove metti l'ambulanza?</h2><p class="mute">${c.arrive}</p><div class="list">${APARK[c.id].map((o,i)=>opt('pk',i,o.l,M.pk===i,1)).join('')}</div></div>`+foot(`<button class="btn" data-a="apark">Scendiamo</button>`)};
+V.a_support=()=>{const c=M.c,best=c.car.find(o=>o.v>0).l;const T=[{l:`Preparo il presidio per il carico: ${best.toLowerCase()}`,v:1},{l:"Libero il percorso per la barella: porte, ascensore, ostacoli",v:1},{l:"Resto raggiungibile con radio e tablet, pronto a ripartire",v:1},{l:"Porto su il materiale che mancava dal mezzo",v:1},{l:"Mi metto a misurare i parametri al posto di Paolo",v:-1,f:"La valutazione la conduce il capo servizio: tu supporti e prepari il trasporto."},{l:"Faccio io le domande al paziente",v:-1,f:"Troppe voci confondono il paziente: parla chi conduce."}];M.tasks=T;
+return mhead()+`<div class="wrap">${picBox('crew')}<h2>Paolo e Luca sono sul paziente</h2><p class="mute">Tu sei l'autista: cosa fai mentre valutano?</p><div class="list">${T.map((o,i)=>opt('tk',i,o.l,M.tk.has(i))).join('')}</div></div>`+foot(`<button class="btn" data-a="asup">Fatto</button>`)};
+V.a_brief=()=>{const c=M.c,s=c.soreu,best=c.car.find(o=>o.v>0).l;
+const L=[['P',`Marco, è un ${c.title.toLowerCase()}. Ho passato tutto alla SOREU: codice ${CN[s.g].toLowerCase()}.`],['S',`MSB Navigli 12, destinazione ${s.ok1}.`],['P',`Carichiamo così: ${best.toLowerCase()}. Tu pensa al percorso.`]];
+return mhead()+`<div class="wrap chat">${L.map(([w,t])=>`<div class="msg"><div class="mav ${w==='P'?'p':''}">${w}</div><div class="bub">${w==='P'?'<b>Paolo</b>':'<b>SOREU</b>'}${t}</div></div>`).join('')}<h2>Percorso per l'ospedale</h2><div class="list">${['Viali principali, asfalto buono','Scorciatoia con pavé, binari e dossi','Tangenziale, più lunga ma scorrevole'].map((l,i)=>`<button class="role ${M.rb===i?'on':''}" data-a="rb" data-v="${i}"><b>${l}</b><span>${['Il più fluido per il paziente','Qualche minuto in meno, ma il paziente balla','Più chilometri, nessuna buca'][i]}</span></button>`).join('')}</div></div>`+foot(`<button class="btn" data-a="aload">Al carico</button>`)};
+V.a_load=()=>mhead()+`<div class="wrap">${picBox('crew')}<h2>Carico in ambulanza</h2><p class="mute">Il carico è responsabilità tua: cosa verifichi prima di partire?</p><div class="list">${ALOAD.map((o,i)=>opt('ld',i,o.l,M.ld.has(i))).join('')}</div></div>`+foot(`<button class="btn" data-a="aparti2">Paziente a bordo, si parte</button>`);
+V.a_ps=()=>mhead()+`<div class="wrap">${cab('ps',M.c.night,false)}<h2>Arrivo in pronto soccorso</h2><p class="mute">${M.dest?M.c.soreu.ok1:M.c.soreu.ko1}. La camera calda è occupata da un'altra ambulanza.</p><div class="list">${[{l:"Accosto vicino senza bloccare l'uscita, aiuto a scaricare",v:1},{l:"Mi metto di traverso davanti all'ingresso",v:-1,f:"Si blocca l'uscita delle altre ambulanze."},{l:"Aspetto in strada che la camera calda si liberi",v:0,f:"Il paziente aspetta inutilmente."}].map((o,i)=>opt('ps',i,o.l,M.psc===i,1)).join('')}</div></div>`+foot(`<button class="btn" data-a="aps">Scarichiamo</button>`);
+V.a_rip=()=>mhead()+`<div class="wrap">${cab('ps',M.c.night,false)}<h2>Paziente consegnato. Il mezzo è tuo</h2><div class="list">${ARIP.map((o,i)=>opt('rp',i,o.l,M.rpa.has(i))).join('')}</div>${stBan(4)}</div>`+foot(`<button class="btn" data-a="arip">Chiudi la missione</button>`);
+function aStart(){M.chk={seen:new Set(),ko:shuffle(CHK.filter(x=>x.ko).map(x=>x.id)).slice(0,1+Math.floor(Math.random()*2)),fix:new Set()};go('a_check')}
+function drive(ph,cb){M.drv=drPick(M.c,ph==='a_drive2');if(ph==='a_drive2'){const e=M.c.evt;const ok=M.c.id==='parto'?"Accosto in sicurezza, accendo le quattro frecce e avviso la SOREU":"Avviso la SOREU via radio con l'aggiornamento e il tempo d'arrivo";
+M.drv.push({id:'evt',k:'auto',t:e.t+" Paolo: «Marco, aggiorna la centrale!»",o:[{l:ok,v:1},{l:"Accelero al massimo senza dire niente",v:-1,f:"Più veloce non vuol dire prima: la centrale deve sapere, e la guida resta fluida."},{l:M.c.id==='parto'?"Accelero per arrivare prima della nascita":"Mi fermo per andare ad aiutare dietro",v:M.c.id==='parto'?-1:0,f:M.c.id==='parto'?"Il bambino nasce adesso: ci si ferma in sicurezza e si assiste.":"Paolo e Luca sono già dietro: tu guidi e comunichi."}]})}
+M.di=0;M.dcb=cb;M.dfb=null;M.dord=shuffle([0,1,2]);M.dt=12;go(ph)}
+function dnext(){M.dfb=null;M.di++;if(M.di>=M.drv.length){const cb=M.dcb;cb();return}M.dord=shuffle([0,1,2]);M.dt=12;render()}
+Object.assign(A,{
+ck:v=>{M.chk.seen.add(v);bip();render()},ckf:v=>{M.chk.fix.add(v);render()},
+ckdone:()=>{M.chkDone=1;go('sede');later('sede',()=>{alarm();go('dispatch')},3600)},
+ra:v=>{M.ra=+v;render()},
+aparti:()=>{if(M.ra==null||M.dA==null)return toast('Scegli percorso e modalità di guida');M.t+=[M.c.travel,M.c.travel+2,M.c.travel+3][M.ra]-3;quizFor('andata',()=>drive('a_drive',()=>{M.phase='a_park';M.t+=3;render();scrollTo(0,0);alarmSoft()}))},
+dsel:v=>{if(M.dfb)return;const d=M.drv[M.di],o=d.o[+v];M.dlog.push([d.id,o.v,o.f,M.phase]);if(o.v<0)M.t+=.5;M.dfb=o;render();setTimeout(()=>{if(M&&(M.phase==='a_drive'||M.phase==='a_drive2'))dnext()},o.v>0?1100:2600)},
+pk:v=>{M.pk=+v;render()},
+apark:()=>{if(M.pk==null)return toast("Scegli dove mettere l'ambulanza");if(gate(1))return;M.sceneStart=M.t;M.voice=null;checkVoices();M.t+=4;go('a_support')},
+tk:v=>{tog(M.tk,+v);render()},
+asup:()=>{M.t+=6;M.dest=true;quizFor('valuta',()=>go('a_brief'))},
+rb:v=>{M.rb=+v;render()},
+aload:()=>{if(M.rb==null)return toast("Scegli il percorso per l'ospedale");M.t+=3;go('a_load')},
+ld:v=>{tog(M.ld,+v);render()},
+aparti2:()=>{if(gate(2))return;drive('a_drive2',()=>{M.t+=M.c.toHosp;go('a_ps')})},
+ps:v=>{M.psc=+v;render()},
+aps:()=>{if(M.psc==null)return toast('Scegli dove fermarti');if(gate(3))return;M.t+=8;go('a_rip')},
+rp:v=>{tog(M.rpa,+v);render()},
+arip:()=>{if(gate(4))return;finishA()}});
+setInterval(()=>{if(!M||!(M.phase==='a_drive'||M.phase==='a_drive2')||M.dfb||M.quiz||S.opt.time==='relax')return;M.dt--;if(M.dt<=0){const d=M.drv[M.di];M.dlog.push([d.id,'late','Hai esitato: in strada le decisioni vanno prese in pochi secondi.',M.phase]);M.dfb={v:-1,f:'Hai esitato troppo: Paolo ti dice cosa fare.'};render();setTimeout(()=>{if(M&&(M.phase==='a_drive'||M.phase==='a_drive2'))dnext()},2000)}},1000);
+function evaluateA(){const c=M.c,cats=[],N=[];const add=(n,v,max)=>cats.push({n,v:Math.max(0,Math.min(max,Math.round(v))),max});
+const ch=M.chk||{seen:new Set(),ko:[],fix:new Set()};if(M.chkDone!==undefined||M.chk){const miss=CHK.filter(x=>!ch.seen.has(x.id)),unf=ch.ko.filter(k=>!ch.fix.has(k)||!ch.seen.has(k));add('Check del mezzo',10*(CHK.length-miss.length)/CHK.length-4*unf.length,10);
+if(miss.length)N.push([0,'Check incompleto: non hai controllato '+miss.map(x=>x.l.toLowerCase()).join(', ')+'.']);unf.forEach(k=>N.push([0,'Problema non risolto prima di uscire: '+CHK.find(x=>x.id===k).ko.toLowerCase()+'.']));if(!miss.length&&!unf.length)N.push([1,'Check del mezzo completo, problemi risolti.'])}
+add('Stati al tablet',15-5*M.miss.length-3*M.early.length,15);M.miss.forEach(i=>N.push([0,`Stato «${STL[i]}» non inviato: il tablet è compito tuo.`]));
+const r=[10,4,6][M.ra];add('Percorso di andata',r,10);if(M.ra===1)N.push([0,"Le vie strette sembrano più corte, ma doppie file e dossi bloccano un'ambulanza."]);if(M.ra===2)N.push([0,'Percorso più lungo del necessario.']);
+const a=dA()[M.dA];let ga=a.v>0?4:a.v===0?2:0;if(a.f)N.push([0,a.f]);const dl=M.dlog.filter(x=>x[3]==='a_drive'),d2=M.dlog.filter(x=>x[3]==='a_drive2');
+const sc=L=>L.reduce((s,x)=>s+(x[1]===1?1:x[1]===0?.4:0),0)/Math.max(1,L.length);
+add('Guida in andata',ga+16*sc(dl),20);[...dl,...d2].forEach(x=>{if(x[1]!==1&&x[2])N.push([0,x[2]])});if(dl.length&&dl.every(x=>x[1]===1))N.push([1,'Guida in andata sicura e decisa.']);
+const p=APARK[c.id][M.pk];add('Posizionamento',p.v>0?10:p.v===0?5:0,10);if(p.f)N.push([0,p.f]);
+let sv=0;M.tasks.forEach((o,i)=>{if(o.v>0&&M.tk.has(i))sv+=3.75;if(o.v>0&&!M.tk.has(i))N.push([0,'Supporto: '+o.l.toLowerCase()+'.']);if(o.v<0&&M.tk.has(i)){sv-=5;N.push([0,o.f])}});add("Supporto all'equipaggio",sv,15);
+let lv=0;ALOAD.forEach((o,i)=>{if(o.v>0&&M.ld.has(i))lv+=2.5;if(o.v>0&&!M.ld.has(i))N.push([0,'Carico: '+o.f]);if(o.v<0&&M.ld.has(i)){lv-=4;N.push([0,o.f])}});add('Carico in sicurezza',lv,10);
+const rb=[1,0,.6][M.rb];if(M.rb===1)N.push([0,'Pavé, binari e dossi con il paziente a bordo: meglio i viali anche se più lunghi.']);
+add('Guida con il paziente',6*rb+14*sc(d2),20);if(d2.length&&d2.every(x=>x[1]===1))N.push([1,'Trasporto fluido, Paolo ha potuto lavorare.']);
+const pc=[{v:1},{v:-1,f:"Si blocca l'uscita delle altre ambulanze."},{v:0,f:'Il paziente aspetta inutilmente.'}][M.psc];add('Arrivo in PS',pc.v>0?5:pc.v===0?2:0,5);if(pc.f)N.push([0,pc.f]);
+let rg=0;ARIP.forEach((o,i)=>{if(M.rpa.has(i))rg+=o.v;if(o.v<0&&M.rpa.has(i))N.push([0,o.f])});add('Ripristino del mezzo',10*Math.max(0,rg)/4,10);if(rg<4)N.push([0,'Ripristino incompleto: sanificazione, bombole, carburante e presidi prima di tornare libero.']);
+const qk=Object.keys(M.qz);if(qk.length){const ok=qk.filter(k=>M.qz[k].ok).length;add('Domande di Paolo',10*ok/qk.length,10);M.aq.forEach(q=>{if(M.qz[q.at]&&!M.qz[q.at].ok)N.push([0,'Alla domanda «'+q.q+'» la risposta era: '+q.o[0].toLowerCase()+'. '+q.why])})}
+const tot=cats.reduce((a,k)=>a+k.v,0),max=cats.reduce((a,k)=>a+k.max,0);return{cats,notes:N,pct:Math.round(tot/max*100),sceneT:Math.round(M.st[2]-M.sceneStart)}}
+function finishA(){const X=evaluateA(),before=rankOf(S.xp);X.xp=M.free?0:Math.round(X.pct*M.r.mult);if(M.free){S.fn=(S.fn||0)+1;S.hist.unshift({c:M.c.title+' · autista',p:X.pct,f:1})}else{S.xp+=X.xp;S.n++;S.hist.unshift({c:M.c.title+' · autista',p:X.pct})}
+S.hist=S.hist.slice(0,20);S.last=M.c.id;S.played=[...new Set([...(S.played||[]),M.c.id])];const after=rankOf(S.xp);X.up=!M.free&&after!==before?after.n.toLowerCase():null;save();M.res=X;go('debrief')}
+
+}
+</script></body></html>
